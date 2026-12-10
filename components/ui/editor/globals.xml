@@ -1,0 +1,208 @@
+<globals>
+	<!-- QRIS Soundbox, 240x320.
+         Semua DATA masuk lewat <subjects> di bawah. Yang mengisi: C di
+         components/ui/hooks/store_bind.c (dari AppState). XML hanya menampilkan.
+         Ubah warna, ukuran, dan layout sesukamu. Jangan ganti NAMA subject
+         atau NAMA callback tanpa ikut mengubah C-nya. -->
+
+	<api />
+
+	<consts>
+		<!-- Palet -->
+		<color name="color_bg" value="0x0F172A" help="Latar layar" />
+		<color name="color_panel" value="0x1E293B" help="Kartu / tombol sekunder" />
+		<color name="color_line" value="0x334155" help="Garis, bar mati" />
+		<color name="color_text" value="0xF1F5F9" help="Teks utama" />
+		<color name="color_muted" value="0x94A3B8" help="Teks sekunder" />
+		<color name="color_accent" value="0xE11D48" help="Merah QRIS, aksi utama" />
+		<color name="color_ok" value="0xB5F000" help="Sukses / online" />
+		<color name="color_warn" value="0xF59E0B" help="Peringatan" />
+		<color name="color_danger" value="0xEF4444" help="Error" />
+		<color name="color_white" value="0xFFFFFF" help="Latar QR (quiet zone)" />
+		<color name="color_inner_ok" value="0xF4FFD7" />
+		<color name="color_checkmark_ok" value="0x00532B" />
+		<color name="color_sparkle_ok" value="0xFFB82E" />
+
+		<!-- Ukuran -->
+		<int name="statusbar_h" value="22" help="Tinggi status bar di lv_layer_top" />
+		<int name="space_sm" value="4" />
+		<int name="space_md" value="8" />
+		<int name="radius_md" value="10" />
+		<int name="qr_size" value="168" help="Ukuran QR (px). Jangan di bawah ~150 agar mudah discan" />
+	</consts>
+
+	<!-- Font. Montserrat bawaan (14 px) sudah dipakai default dan berisi ikon
+         LV_SYMBOL_*. Dua font di bawah dibuat Editor dari TTF. -->
+	<fonts>
+		<bin
+			name="font_title"
+			src_path="fonts/Montserrat-Medium.ttf"
+			size="20"
+			bpp="4"
+			range="0x20-0x7E"
+			as_file="false"
+		/>
+		<bin
+			name="font_amount"
+			src_path="fonts/Montserrat-Medium.ttf"
+			size="34"
+			bpp="4"
+			range="0x20-0x7E"
+			as_file="false"
+		/>
+		<!-- 28 px: "Rp 9.999.999" (7 digit) masih muat di kartu 224 px -->
+		<bin
+			name="font_input"
+			src_path="fonts/Montserrat-Medium.ttf"
+			size="28"
+			bpp="4"
+			range="0x20-0x7E"
+			as_file="false"
+		/>
+		<!-- judul layar sekunder & teks kecil (petunjuk, label "Rp") -->
+		<bin
+			name="font_header"
+			src_path="fonts/Montserrat-Medium.ttf"
+			size="16"
+			bpp="4"
+			range="0x20-0x7E"
+			as_file="false"
+		/>
+		<bin
+			name="font_small"
+			src_path="fonts/Montserrat-Medium.ttf"
+			size="11"
+			bpp="4"
+			range="0x20-0x7E"
+			as_file="false"
+		/>
+	</fonts>
+
+	<styles>
+		<style
+			name="style_screen"
+			bg_color="#color_bg"
+			bg_opa="100%"
+			text_color="#color_text"
+			pad_top="26"
+			pad_bottom="#space_md"
+			pad_hor="#space_md"
+			pad_row="#space_sm"
+		/>
+		<style name="style_title" text_font="font_title" text_color="#color_text" />
+		<style name="style_amount" text_font="font_amount" text_color="#color_text" />
+		<style name="style_muted" text_color="#color_muted" />
+
+		<style
+			name="style_btn"
+			bg_color="#color_accent"
+			bg_opa="100%"
+			radius="#radius_md"
+			text_color="#color_white"
+			shadow_width="0"
+			pad_ver="6"
+			pad_hor="6"
+		/>
+		<style
+			name="style_btn_secondary"
+			bg_color="#color_panel"
+			bg_opa="100%"
+			border_color="#color_line"
+			border_width="1"
+		/>
+		<style name="style_btn_pressed" bg_opa="70%" />
+		<style name="style_btn_disabled" bg_color="#color_line" text_color="#color_muted" />
+		<!-- tombol garis tepi (aksi kedua yang tetap menonjol, mis. "Nominal lain") -->
+		<style
+			name="style_btn_outline"
+			bg_opa="0"
+			border_color="#color_accent"
+			border_width="1"
+			text_color="#color_accent"
+		/>
+
+		<style
+			name="style_card"
+			bg_color="#color_panel"
+			bg_opa="100%"
+			radius="#radius_md"
+			border_width="0"
+			pad_all="#space_md"
+		/>
+		<style name="style_card_error" border_color="#color_danger" border_width="1" />
+		<style name="style_input" text_font="font_input" text_color="#color_text" />
+		<style name="style_header" text_font="font_header" text_color="#color_text" />
+		<style name="style_small" text_font="font_small" text_color="#color_muted" />
+		<style
+			name="style_qr_card"
+			bg_color="#color_white"
+			bg_opa="100%"
+			radius="#radius_md"
+			border_width="0"
+			pad_all="6"
+		/>
+
+		<!-- Status bar -->
+		<style name="style_bar_dim" bg_color="#color_line" bg_opa="100%" radius="1" border_width="0" />
+		<style name="style_bar_on" bg_color="#color_ok" />
+		<style name="style_text_ok" text_color="#color_ok" />
+		<style name="style_text_bad" text_color="#color_danger" />
+
+		<!-- Toast: warna per jenis (subject_toast_kind) -->
+		<style
+			name="style_toast"
+			bg_color="#color_panel"
+			bg_opa="95%"
+			radius="#radius_md"
+			border_width="1"
+			border_color="#color_line"
+			pad_ver="6"
+			pad_hor="10"
+			text_color="#color_text"
+		/>
+		<style name="style_toast_warn" border_color="#color_warn" />
+		<style name="style_toast_info" border_color="#color_muted" />
+		<style name="style_toast_error" border_color="#color_danger" />
+	</styles>
+
+	<!-- Kontrak UI <-> aplikasi. Nilai awal hanya untuk pratinjau Editor. -->
+	<subjects>
+		<!-- status bar -->
+		<int name="subject_signal" value="3" min_value="0" max_value="4" help="Bar sinyal 4G 0..4" />
+		<int name="subject_battery" value="87" min_value="0" max_value="100" help="Baterai %" />
+		<int name="subject_online" value="1" min_value="0" max_value="1" help="1 = MQTT Online" />
+		<string name="subject_clock" value="12:34:56" />
+		<int name="subject_speaker" value="0" min_value="0" max_value="1" help="1 = audio sedang diputar" />
+
+		<!-- boot / loading / error -->
+		<string name="subject_boot_text" value="Sinkronisasi waktu..." />
+		<int name="subject_boot_error" value="0" min_value="0" max_value="1" help="1 = tampilkan banner error" />
+
+		<!-- idle -->
+		<string name="subject_merchant" value="WARUNG KOPI ENDUL BENDUL ID" />
+		<int name="subject_tx_count" value="0" help="0 = state empty" />
+		<string name="subject_keypad_text" value="0" help="Tanpa Rp, contoh 125.000" />
+		<int
+			name="subject_input_error"
+			value="1"
+			min_value="0"
+			max_value="2"
+			help="0 ok, 1 kosong, 2 lebih dari 999.999"
+		/>
+
+		<!-- payment -->
+		<string name="subject_pay_amount" value="Rp 25.500" />
+		<int name="subject_countdown" value="30" min_value="0" max_value="30" />
+
+		<!-- success -->
+		<string name="subject_success_amount" value="Rp 25.500" />
+		<string name="subject_success_trx" value="QRIS-20261209-00841" />
+
+		<!-- toast -->
+		<int name="subject_toast_visible" value="0" min_value="0" max_value="1" />
+		<int name="subject_toast_kind" value="0" help="0 info, 1 warn, 2 error" />
+		<string name="subject_toast_text" value="Pembayaran dibatalkan" />
+	</subjects>
+
+	<!-- <images /> -->
+</globals>

@@ -1,0 +1,76 @@
+<!--
+    Screen: Static QRIS v4
+    Resolution: 240x320
+    Layout: Fixed Minimal
+-->
+<screen>
+	<view
+		width="100%"
+		height="100%"
+		style_bg_color="0x0F172A"
+		style_bg_opa="100%"
+		style_text_color="0xF8FAFC"
+		style_pad_all="0"
+		style_border_width="0"
+		scrollable="false"
+	>
+		<event_cb callback="on_swipe_back" trigger="gesture" />
+
+		<!-- Header -->
+		<lv_label
+			x="10"
+			y="12"
+			width="220"
+			height="18"
+			text="QRIS STATIS"
+			style_text_align="center"
+			style_text_letter_space="1"
+		>
+			<style name="style_muted" />
+		</lv_label>
+
+		<!-- Merchant name with automatic marquee -->
+		<lv_label
+			x="10"
+			y="32"
+			width="220"
+			height="26"
+			bind_text="subject_merchant"
+			long_mode="scroll_circular"
+			style_text_align="center"
+		>
+			<style name="style_title" />
+		</lv_label>
+
+		<!-- QR Code -->
+		<lv_obj align="top_mid" y="70" width="content" height="content" scrollable="false">
+			<style name="style_qr_card" />
+
+			<lv_qrcode
+				name="qr"
+				size="#qr_size"
+				dark_color="0x000000"
+				light_color="0xFFFFFF"
+				quiet_zone="true"
+				data="QRIS"
+			/>
+		</lv_obj>
+
+		<!-- Payment instruction -->
+		<lv_label x="10" y="262" width="220" height="20" text="Isi nominal di aplikasi" style_text_align="center">
+			<style name="style_muted" />
+		</lv_label>
+
+		<!-- Navigation hint -->
+		<lv_label
+			x="10"
+			y="294"
+			width="220"
+			height="18"
+			text="Geser kanan untuk kembali &gt;"
+			style_text_align="center"
+		>
+			<style name="style_small" />
+		</lv_label>
+	</view>
+</screen>

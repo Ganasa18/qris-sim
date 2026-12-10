@@ -1,0 +1,69 @@
+<!-- Screen A2: Nominal lain (keypad penuh).
+     Dibuka dari tombol "Nominal lain" di Idle. Tidak ada tombol back:
+     usap ke kanan di mana saja = kembali ke Idle (on_swipe_back).
+     Angka yang tampil TIDAK disimpan di sini: keypad mengirim action,
+     reducer menghitung, lalu angkanya kembali lewat subject_keypad_text
+     (tanpa "Rp", contoh "125.000").
+     subject_input_error: 0 ok, 1 kosong, 2 lebih dari 999.999. -->
+<screen>
+	<view flex_flow="column" style_pad_row="8" scrollable="false">
+		<style name="style_screen" />
+		<!-- gesture dari tombol mana pun naik (bubble) sampai ke view ini -->
+		<event_cb callback="on_swipe_back" trigger="gesture" />
+
+		<!-- Judul 16 px + petunjuk swipe 11 px (redup: pengingat, bukan tombol) -->
+		<lv_obj
+			width="100%"
+			height="content"
+			flex_flow="row"
+			style_flex_main_place="space_between"
+			style_flex_cross_place="center"
+			style_pad_all="0"
+			style_bg_opa="0"
+			style_border_width="0"
+			scrollable="false"
+		>
+			<lv_label text="Nominal lain">
+				<style name="style_header" />
+			</lv_label>
+			<lv_label text="&lt; geser kanan">
+				<style name="style_small" />
+			</lv_label>
+		</lv_obj>
+
+		<!-- Kartu nominal: "Rp" kecil di kiri atas, angka besar di kanan bawah.
+		     Saat error (2): garis tepi + angka merah, dan "Rp" diganti pesan
+		     "Melebihi batas" di tempat yang sama, jadi layout tidak bergeser. -->
+		<lv_obj width="100%" height="56" scrollable="false" style_pad_ver="6" style_pad_hor="10">
+			<style name="style_card" />
+			<bind_style name="style_card_error" subject="subject_input_error" ref_value="2" />
+
+			<lv_label text="Rp" align="top_left">
+				<style name="style_small" />
+				<bind_flag_if_eq subject="subject_input_error" flag="hidden" ref_value="2" />
+			</lv_label>
+			<lv_label text="Melebihi batas Rp 999.999" align="top_left">
+				<style name="style_small" />
+				<style name="style_text_bad" />
+				<bind_flag_if_not_eq subject="subject_input_error" flag="hidden" ref_value="2" />
+			</lv_label>
+
+			<lv_label bind_text="subject_keypad_text" align="bottom_right">
+				<style name="style_input" />
+				<bind_style name="style_text_bad" subject="subject_input_error" ref_value="2" />
+			</lv_label>
+		</lv_obj>
+
+		<keypad />
+
+		<!-- Aksi utama. Nonaktif kalau kosong atau terlalu besar. -->
+		<lv_button width="100%" height="36">
+			<style name="style_btn" />
+			<style name="style_btn_pressed" selector="pressed" />
+			<style name="style_btn_disabled" selector="disabled" />
+			<bind_state_if_not_eq subject="subject_input_error" state="disabled" ref_value="0" />
+			<lv_label text="Tampilkan QR" align="center" />
+			<event_cb callback="on_ok_clicked" trigger="clicked" />
+		</lv_button>
+	</view>
+</screen>

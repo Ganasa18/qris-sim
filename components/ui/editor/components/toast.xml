@@ -1,0 +1,20 @@
+<!-- Toast: pesan singkat (dibatalkan, kedaluwarsa, duplikat diabaikan,
+     payload ditolak). Dibuat SEKALI oleh C di lv_layer_top(), jadi tidak
+     mengubah isi screen. Muncul saat subject_toast_visible = 1. -->
+<component>
+    <previews>
+        <preview name="default" width="240" height="60" style_bg_color="0x0F172A"/>
+    </previews>
+
+    <view width="220" height="content" align="bottom_mid" y="-10"
+          scrollable="false" clickable="false">
+        <style name="style_toast"/>
+        <bind_style name="style_toast_info"  subject="subject_toast_kind" ref_value="0"/>
+        <bind_style name="style_toast_warn"  subject="subject_toast_kind" ref_value="1"/>
+        <bind_style name="style_toast_error" subject="subject_toast_kind" ref_value="2"/>
+        <bind_flag_if_eq subject="subject_toast_visible" flag="hidden" ref_value="0"/>
+
+        <lv_label width="100%" bind_text="subject_toast_text" style_text_align="center"
+                  long_mode="wrap"/>
+    </view>
+</component>

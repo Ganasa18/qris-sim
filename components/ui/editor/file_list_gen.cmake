@@ -1,0 +1,19 @@
+list(
+  APPEND
+  LV_EDITOR_PROJECT_SOURCES
+  ${CMAKE_CURRENT_LIST_DIR}/components/keypad_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/status_bar_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/toast_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/font_amount_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/font_header_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/font_input_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/font_small_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/font_title_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/qris_ui_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/qris_ui.c
+  ${CMAKE_CURRENT_LIST_DIR}/screens/amount_input_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/screens/boot_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/screens/idle_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/screens/payment_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/screens/static_qr_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/screens/success_gen.c)

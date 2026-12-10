@@ -1,0 +1,52 @@
+<!-- Keypad nominal 3x4 (dipakai layar "Nominal lain").
+     Setiap tombol memanggil C lewat event_cb; user_data = tombolnya.
+     C (ui_events.c) hanya meneruskan ke store, tidak menyimpan angka sendiri:
+     angka yang tampil datang kembali lewat subject_keypad_text. -->
+<component>
+    <previews>
+        <preview name="default" width="224" height="140" style_bg_color="0x0F172A"/>
+    </previews>
+
+    <styles>
+        <style name="style_key" width="72" height="32" radius="8" bg_color="#color_panel"
+               bg_opa="100%" border_width="0" shadow_width="0" text_color="#color_text"
+               pad_all="0"/>
+        <style name="style_key_pressed" bg_color="#color_line"/>
+    </styles>
+
+    <view width="100%" height="content" flex_flow="row_wrap"
+          style_flex_main_place="space_between" style_pad_all="0" style_pad_row="4"
+          style_bg_opa="0" style_border_width="0" scrollable="false">
+
+        <lv_button><style name="style_key"/><style name="style_key_pressed" selector="pressed"/>
+            <lv_label text="1" align="center"/><event_cb callback="on_key_clicked" trigger="clicked" user_data="1"/></lv_button>
+        <lv_button><style name="style_key"/><style name="style_key_pressed" selector="pressed"/>
+            <lv_label text="2" align="center"/><event_cb callback="on_key_clicked" trigger="clicked" user_data="2"/></lv_button>
+        <lv_button><style name="style_key"/><style name="style_key_pressed" selector="pressed"/>
+            <lv_label text="3" align="center"/><event_cb callback="on_key_clicked" trigger="clicked" user_data="3"/></lv_button>
+
+        <lv_button><style name="style_key"/><style name="style_key_pressed" selector="pressed"/>
+            <lv_label text="4" align="center"/><event_cb callback="on_key_clicked" trigger="clicked" user_data="4"/></lv_button>
+        <lv_button><style name="style_key"/><style name="style_key_pressed" selector="pressed"/>
+            <lv_label text="5" align="center"/><event_cb callback="on_key_clicked" trigger="clicked" user_data="5"/></lv_button>
+        <lv_button><style name="style_key"/><style name="style_key_pressed" selector="pressed"/>
+            <lv_label text="6" align="center"/><event_cb callback="on_key_clicked" trigger="clicked" user_data="6"/></lv_button>
+
+        <lv_button><style name="style_key"/><style name="style_key_pressed" selector="pressed"/>
+            <lv_label text="7" align="center"/><event_cb callback="on_key_clicked" trigger="clicked" user_data="7"/></lv_button>
+        <lv_button><style name="style_key"/><style name="style_key_pressed" selector="pressed"/>
+            <lv_label text="8" align="center"/><event_cb callback="on_key_clicked" trigger="clicked" user_data="8"/></lv_button>
+        <lv_button><style name="style_key"/><style name="style_key_pressed" selector="pressed"/>
+            <lv_label text="9" align="center"/><event_cb callback="on_key_clicked" trigger="clicked" user_data="9"/></lv_button>
+
+        <!-- 000 = ribuan cepat, 0, hapus satu digit (U+F55A = LV_SYMBOL_BACKSPACE).
+             Tahan tombol hapus = kosongkan semua (long_pressed -> "clr"). -->
+        <lv_button><style name="style_key"/><style name="style_key_pressed" selector="pressed"/>
+            <lv_label text="000" align="center"/><event_cb callback="on_key_clicked" trigger="clicked" user_data="000"/></lv_button>
+        <lv_button><style name="style_key"/><style name="style_key_pressed" selector="pressed"/>
+            <lv_label text="0" align="center"/><event_cb callback="on_key_clicked" trigger="clicked" user_data="0"/></lv_button>
+        <lv_button><style name="style_key"/><style name="style_key_pressed" selector="pressed"/>
+            <lv_label text="&#xF55A;" align="center"/><event_cb callback="on_key_clicked" trigger="clicked" user_data="del"/>
+            <event_cb callback="on_key_clicked" trigger="long_pressed" user_data="clr"/></lv_button>
+    </view>
+</component>

@@ -1,0 +1,135 @@
+<!--
+    Screen: Dynamic QRIS v4
+    Resolution: 240x320
+    Layout: Fixed Minimal
+    Countdown: Reducer-driven
+-->
+<screen>
+	<view
+		width="100%"
+		height="100%"
+		style_bg_color="0x0F172A"
+		style_bg_opa="100%"
+		style_text_color="0xF8FAFC"
+		style_pad_all="0"
+		style_border_width="0"
+		scrollable="false"
+	>
+		<event_cb callback="on_swipe_back" trigger="gesture" />
+
+		<!-- Header -->
+		<lv_label
+			x="10"
+			y="12"
+			width="220"
+			height="18"
+			text="SCAN UNTUK BAYAR"
+			style_text_align="center"
+			style_text_letter_space="1"
+		>
+			<style name="style_muted" />
+		</lv_label>
+
+		<!-- Payment amount -->
+		<lv_label x="10" y="32" width="220" height="30" bind_text="subject_pay_amount" style_text_align="center">
+			<style name="style_title" />
+		</lv_label>
+
+		<!-- QR Code -->
+		<lv_obj align="top_mid" y="70" width="content" height="content" scrollable="false">
+			<style name="style_qr_card" />
+
+			<lv_qrcode
+				name="qr"
+				size="#qr_size"
+				dark_color="0x000000"
+				light_color="0xFFFFFF"
+				quiet_zone="true"
+				data="QRIS"
+			/>
+		</lv_obj>
+
+		<!-- ============================== -->
+		<!-- PAYMENT STATUS AND COUNTDOWN   -->
+		<!-- ============================== -->
+
+		<!-- PAYMENT STATUS AND COUNTDOWN -->
+		<lv_obj
+			x="10"
+			y="260"
+			width="220"
+			height="22"
+			flex_flow="row"
+			style_flex_main_place="center"
+			style_flex_cross_place="center"
+			style_flex_track_place="center"
+			style_pad_all="0"
+			style_pad_column="8"
+			style_bg_opa="0%"
+			style_border_width="0"
+			scrollable="false"
+			clickable="false"
+		>
+			<!-- Status indicator -->
+			<lv_obj
+				width="6"
+				height="6"
+				style_radius="3"
+				style_bg_color="#color_warn"
+				style_bg_opa="100%"
+				style_border_width="0"
+				clickable="false"
+				scrollable="false"
+			/>
+
+			<!-- Online -->
+			<lv_label text="Menunggu bayar">
+				<style name="style_muted" />
+				<bind_flag_if_eq subject="subject_online" flag="hidden" ref_value="0" />
+			</lv_label>
+
+			<!-- Offline -->
+			<lv_label text="Offline" style_text_color="#color_warn">
+				<style name="style_muted" />
+				<bind_flag_if_eq subject="subject_online" flag="hidden" ref_value="1" />
+			</lv_label>
+
+			<!-- Vertical separator -->
+			<lv_obj
+				width="1"
+				height="12"
+				style_bg_color="#color_line"
+				style_bg_opa="100%"
+				style_border_width="0"
+				style_radius="0"
+				scrollable="false"
+				clickable="false"
+			/>
+
+			<!-- Countdown -->
+			<lv_label bind_text="subject_countdown" bind_text-fmt="%02d s" style_text_color="0xF8FAFC">
+				<style name="style_muted" />
+			</lv_label>
+		</lv_obj>
+
+		<!-- Offline warning -->
+		<lv_label
+			x="10"
+			y="280"
+			width="220"
+			height="14"
+			text="Notifikasi bisa tertunda"
+			style_text_align="center"
+			style_text_color="#color_warn"
+		>
+			<style name="style_small" />
+
+			<bind_flag_if_eq subject="subject_online" flag="hidden" ref_value="1" />
+		</lv_label>
+
+		<!-- Navigation hint -->
+		<lv_label x="10" y="296" width="220" height="18" text="Geser kanan untuk batal &gt;" style_text_align="center">
+			<style name="style_small" />
+		</lv_label>
+	</view>
+</screen>

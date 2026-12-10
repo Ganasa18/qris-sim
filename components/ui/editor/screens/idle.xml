@@ -1,0 +1,366 @@
+<!--
+    Screen A: Idle v4
+    Resolution: 240x320 Portrait
+    Design: Minimal Dark Fintech
+    Layout: Fixed position
+    Merchant name: Automatic circular marquee
+-->
+<screen>
+	<view
+		style_bg_color="0x0F172A"
+		style_bg_opa="100%"
+		style_text_color="0xF8FAFC"
+		style_pad_all="0"
+		style_border_width="0"
+		scrollable="false"
+	>
+		<!-- ============================== -->
+		<!-- HEADER                         -->
+		<!-- ============================== -->
+
+		<lv_label x="10" y="10" width="220" height="18" text="PEMBAYARAN QRIS" style_text_letter_space="1">
+			<style name="style_muted" />
+		</lv_label>
+
+		<!-- Merchant name: automatic marquee -->
+		<lv_label x="10" y="32" width="220" height="26" bind_text="subject_merchant" long_mode="scroll_circular">
+			<style name="style_title" />
+		</lv_label>
+
+		<!-- Header separator -->
+		<lv_obj
+			x="10"
+			y="62"
+			width="220"
+			height="1"
+			style_bg_color="0x334155"
+			style_bg_opa="100%"
+			style_border_width="0"
+			style_radius="0"
+			style_pad_all="0"
+			scrollable="false"
+			clickable="false"
+		/>
+
+		<!-- ============================== -->
+		<!-- SECTION TITLE                  -->
+		<!-- ============================== -->
+
+		<lv_obj
+			x="10"
+			y="68"
+			width="220"
+			height="18"
+			flex_flow="row"
+			style_flex_main_place="space_between"
+			style_flex_cross_place="center"
+			style_pad_all="0"
+			style_bg_opa="0%"
+			style_border_width="0"
+			scrollable="false"
+			clickable="false"
+		>
+			<lv_label text="PILIH NOMINAL">
+				<style name="style_muted" />
+			</lv_label>
+
+			<lv_label bind_text="subject_tx_count" bind_text-fmt="%d trx hari ini">
+				<style name="style_muted" />
+
+				<bind_flag_if_eq subject="subject_tx_count" flag="hidden" ref_value="0" />
+			</lv_label>
+		</lv_obj>
+
+		<!-- ============================== -->
+		<!-- AMOUNT: Rp 15.000              -->
+		<!-- ============================== -->
+
+		<lv_button
+			x="10"
+			y="90"
+			width="220"
+			height="44"
+			flex_flow="row"
+			style_flex_main_place="space_between"
+			style_flex_cross_place="center"
+			style_pad_all="0"
+			style_pad_hor="12"
+			style_radius="8"
+			style_shadow_width="0"
+			scrollable="false"
+		>
+			<style name="style_btn" />
+			<style name="style_btn_secondary" />
+			<style name="style_btn_pressed" selector="pressed" />
+
+			<lv_obj
+				width="content"
+				height="content"
+				flex_flow="row"
+				style_flex_cross_place="center"
+				style_pad_all="0"
+				style_pad_column="8"
+				style_bg_opa="0%"
+				style_border_width="0"
+				scrollable="false"
+				clickable="false"
+				style_pad_ver="8"
+			>
+				<lv_label text="Rp">
+					<style name="style_muted" />
+				</lv_label>
+
+				<lv_label text="15.000">
+					<style name="style_title" />
+				</lv_label>
+			</lv_obj>
+
+			<lv_label text="&#xF054;">
+				<style name="style_muted" />
+			</lv_label>
+
+			<event_cb callback="on_amount_clicked" trigger="clicked" user_data="15000" />
+		</lv_button>
+
+		<!-- ============================== -->
+		<!-- AMOUNT: Rp 25.500              -->
+		<!-- ============================== -->
+
+		<lv_button
+			x="10"
+			y="140"
+			width="220"
+			height="44"
+			flex_flow="row"
+			style_flex_main_place="space_between"
+			style_flex_cross_place="center"
+			style_pad_all="0"
+			style_pad_hor="12"
+			style_radius="8"
+			style_shadow_width="0"
+			scrollable="false"
+		>
+			<style name="style_btn" />
+			<style name="style_btn_secondary" />
+			<style name="style_btn_pressed" selector="pressed" />
+
+			<lv_obj
+				width="content"
+				height="content"
+				flex_flow="row"
+				style_flex_cross_place="center"
+				style_pad_all="0"
+				style_pad_column="8"
+				style_bg_opa="0%"
+				style_border_width="0"
+				scrollable="false"
+				clickable="false"
+				style_pad_ver="8"
+			>
+				<lv_label text="Rp">
+					<style name="style_muted" />
+				</lv_label>
+
+				<lv_label text="25.500">
+					<style name="style_title" />
+				</lv_label>
+			</lv_obj>
+
+			<lv_label text="&#xF054;">
+				<style name="style_muted" />
+			</lv_label>
+
+			<event_cb callback="on_amount_clicked" trigger="clicked" user_data="25500" />
+		</lv_button>
+
+		<!-- ============================== -->
+		<!-- AMOUNT: Rp 50.000              -->
+		<!-- ============================== -->
+
+		<lv_button
+			x="10"
+			y="190"
+			width="220"
+			height="44"
+			flex_flow="row"
+			style_flex_main_place="space_between"
+			style_flex_cross_place="center"
+			style_pad_all="0"
+			style_pad_hor="12"
+			style_radius="8"
+			style_shadow_width="0"
+			scrollable="false"
+		>
+			<style name="style_btn" />
+			<style name="style_btn_secondary" />
+			<style name="style_btn_pressed" selector="pressed" />
+
+			<lv_obj
+				width="content"
+				height="content"
+				flex_flow="row"
+				style_flex_cross_place="center"
+				style_pad_all="0"
+				style_pad_column="8"
+				style_bg_opa="0%"
+				style_border_width="0"
+				scrollable="false"
+				clickable="false"
+				style_pad_ver="8"
+			>
+				<lv_label text="Rp">
+					<style name="style_muted" />
+				</lv_label>
+
+				<lv_label text="50.000">
+					<style name="style_title" />
+				</lv_label>
+			</lv_obj>
+
+			<lv_label text="&#xF054;">
+				<style name="style_muted" />
+			</lv_label>
+
+			<event_cb callback="on_amount_clicked" trigger="clicked" user_data="50000" />
+		</lv_button>
+
+		<!-- ============================== -->
+		<!-- CUSTOM AMOUNT                  -->
+		<!-- ============================== -->
+
+		<lv_button
+			x="10"
+			y="250"
+			width="106"
+			height="50"
+			flex_flow="column"
+			style_flex_main_place="center"
+			style_flex_cross_place="center"
+			style_pad_all="2"
+			style_pad_row="2"
+			style_radius="8"
+			style_bg_color="0xDB174B"
+			style_bg_opa="100%"
+			style_border_width="0"
+			style_shadow_width="0"
+			scrollable="false"
+		>
+			<style name="style_btn" />
+			<style name="style_btn_pressed" selector="pressed" />
+
+			<lv_label text="&#xF11C;" height="18" style_text_color="0xFFFFFF">
+				<style name="style_muted" />
+			</lv_label>
+
+			<lv_label text="Custom" width="100%" height="20" style_text_align="center" style_text_color="0xFFFFFF">
+				<style name="style_muted" />
+			</lv_label>
+
+			<event_cb callback="on_open_keypad_clicked" trigger="clicked" />
+		</lv_button>
+
+		<!-- ============================== -->
+		<!-- STATIC QR                      -->
+		<!-- ============================== -->
+
+		<lv_button
+			x="124"
+			y="250"
+			width="106"
+			height="50"
+			flex_flow="column"
+			style_flex_main_place="center"
+			style_flex_cross_place="center"
+			style_pad_all="2"
+			style_pad_row="2"
+			style_radius="8"
+			style_shadow_width="0"
+			scrollable="false"
+		>
+			<style name="style_btn" />
+			<style name="style_btn_secondary" />
+			<style name="style_btn_pressed" selector="pressed" />
+
+			<!-- Native QR icon -->
+			<lv_obj
+				width="18"
+				height="18"
+				style_bg_opa="0%"
+				style_border_width="0"
+				style_pad_all="0"
+				scrollable="false"
+				clickable="false"
+			>
+				<!-- Top left -->
+				<lv_obj
+					width="7"
+					height="7"
+					x="0"
+					y="0"
+					style_radius="0"
+					style_bg_opa="0%"
+					style_border_width="2"
+					style_border_color="0xF8FAFC"
+					clickable="false"
+				/>
+
+				<!-- Top right -->
+				<lv_obj
+					width="7"
+					height="7"
+					x="11"
+					y="0"
+					style_radius="0"
+					style_bg_opa="0%"
+					style_border_width="2"
+					style_border_color="0xF8FAFC"
+					clickable="false"
+				/>
+
+				<!-- Bottom left -->
+				<lv_obj
+					width="7"
+					height="7"
+					x="0"
+					y="11"
+					style_radius="0"
+					style_bg_opa="0%"
+					style_border_width="2"
+					style_border_color="0xF8FAFC"
+					clickable="false"
+				/>
+
+				<!-- QR data pixel -->
+				<lv_obj
+					width="3"
+					height="3"
+					x="11"
+					y="11"
+					style_radius="0"
+					style_bg_color="0xF8FAFC"
+					style_bg_opa="100%"
+					style_border_width="0"
+					clickable="false"
+				/>
+
+				<lv_obj
+					width="3"
+					height="3"
+					x="15"
+					y="15"
+					style_radius="0"
+					style_bg_color="0xF8FAFC"
+					style_bg_opa="100%"
+					style_border_width="0"
+					clickable="false"
+				/>
+			</lv_obj>
+
+			<lv_label text="QR Statis" width="100%" height="20" style_text_align="center" style_text_color="0xFFFFFF">
+				<style name="style_muted" />
+			</lv_label>
+
+			<event_cb callback="on_static_qr_clicked" trigger="clicked" />
+		</lv_button>
+	</view>
+</screen>

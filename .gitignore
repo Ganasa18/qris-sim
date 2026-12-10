@@ -1,0 +1,15 @@
+# build
+.pio/
+build*/
+managed_components/
+# kredensial Wi-Fi/broker ada di sini (menuconfig): JANGAN di-commit
+sdkconfig
+sdkconfig.*
+!sdkconfig.defaults
+sdkconfig.defaults.local
+# lain-lain
+__pycache__/
+.vscode/
+
+# catatan/alat lokal
+.claude-flow/

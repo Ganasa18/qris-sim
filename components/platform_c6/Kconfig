@@ -1,0 +1,33 @@
+menu "QRIS Soundbox"
+
+    config QRIS_WIFI_SSID
+        string "Wi-Fi SSID"
+        default ""
+        help
+            Nama Wi-Fi. Diisi lewat menuconfig, tersimpan di sdkconfig lokal
+            (sdkconfig.* ada di .gitignore). Jangan tulis di sdkconfig.defaults.
+
+    config QRIS_WIFI_PASSWORD
+        string "Wi-Fi password"
+        default ""
+
+    config QRIS_MQTT_BROKER_URI
+        string "MQTT broker URI"
+        default "mqtt://broker.emqx.io:1883"
+        help
+            Broker publik untuk uji coba. Untuk broker sendiri,
+            contoh: mqtt://192.168.1.10:1883
+
+    config QRIS_MQTT_TOPIC
+        string "MQTT topic payment"
+        default "soundbox/pay"
+        help
+            Di broker publik siapa pun bisa publish ke topic ini.
+            Ganti dengan nama unik, mis. soundbox/pay-<namamu>.
+
+    config QRIS_SPEAKER_VOLUME
+        int "Volume speaker (%)"
+        range 10 95
+        default 85
+
+endmenu

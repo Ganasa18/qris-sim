@@ -1,0 +1,33 @@
+# Setelan awal firmware ESP32-C6. Dibaca saat sdkconfig belum ada.
+# Kredensial Wi-Fi TIDAK di sini: isi lewat `pio run -t menuconfig`
+# (menu "QRIS Soundbox"), tersimpan di sdkconfig.esp32-c6 yang di-.gitignore.
+
+# ---- flash & partisi ----
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y
+
+# ---- FreeRTOS / task ----
+CONFIG_FREERTOS_HZ=1000
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=6144
+
+# ---- MQTT ----
+CONFIG_MQTT_PROTOCOL_311=y
+
+# ---- LVGL: WAJIB sama dengan sim/lv_conf.defaults ----
+# (komponen LVGL di IDF memakai Kconfig, lv_conf.h diabaikan)
+CONFIG_LV_CONF_SKIP=y
+CONFIG_LV_COLOR_DEPTH_16=y
+CONFIG_LV_MEM_SIZE_KILOBYTES=96
+CONFIG_LV_DEF_REFR_PERIOD=20
+CONFIG_LV_USE_LOG=y
+CONFIG_LV_LOG_LEVEL_WARN=y
+CONFIG_LV_LOG_PRINTF=y
+CONFIG_LV_USE_QRCODE=y
+CONFIG_LV_USE_OBSERVER=y
+CONFIG_LV_USE_OBJ_NAME=y
+CONFIG_LV_USE_TRANSLATION=y
+CONFIG_LV_USE_THEME_SIMPLE=y
+CONFIG_LV_FONT_MONTSERRAT_14=y
+CONFIG_LV_FONT_DEFAULT_MONTSERRAT_14=y
