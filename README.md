@@ -135,6 +135,10 @@ cancelled, expired, duplicate ignored, invalid payload, audio queue full, and QR
 
 ## 3. Repository layout
 
+The layout follows the ESP-IDF component convention: each folder under `components/` is a
+separate CMake library with its own `CMakeLists.txt`, and headers sit next to their `.c`
+files. The emulator's entry point (`main()`) is `sim/main_sim.c`.
+
 ```
 CMakeLists.txt            root build: sim/ + tests/
 cmake/deps.cmake          cJSON + pthread OSAL (FetchContent, pinned)
