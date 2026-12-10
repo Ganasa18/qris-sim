@@ -54,7 +54,10 @@ qris_err_t qris_parse(const char *s, qris_t *out)
 
 const qris_field_t *qris_find(const qris_t *q, uint8_t tag)
 {
-    for (uint8_t i = 0; i < q->n; i++) {
+    if (q == NULL) {
+        return NULL;
+    }
+    for (uint8_t i = 0; i < q->n && i < QRIS_MAX_FIELDS; i++) {
         if (q->f[i].tag == tag) {
             return &q->f[i];
         }
@@ -64,6 +67,9 @@ const qris_field_t *qris_find(const qris_t *q, uint8_t tag)
 
 qris_err_t qris_get_str(const qris_t *q, uint8_t tag, char *out, size_t out_len)
 {
+    if (q == NULL || out == NULL || out_len == 0) {
+        return QRIS_ERR_ARG;
+    }
     const qris_field_t *f = qris_find(q, tag);
     if (f == NULL) {
         return QRIS_ERR_MISSING;
@@ -99,7 +105,16 @@ static void w_raw(writer_t *w, const char *s, size_t n)
 static void w_field(writer_t *w, uint8_t tag, const char *val, size_t len)
 {
     char head[8];
-    snprintf(head, sizeof head, "%02u%02u", (unsigned)tag, (unsigned)len);
+    /* TLV: tag dan panjang masing-masing tepat 2 digit desimal. */
+    if (tag > 99u || len > 99u) {
+        w->overflow = 1;
+        return;
+    }
+    int n = snprintf(head, sizeof head, "%02u%02u", (unsigned)tag, (unsigned)len);
+    if (n != 4) {
+        w->overflow = 1;
+        return;
+    }
     w_raw(w, head, 4);
     w_raw(w, val, len);
 }
@@ -113,7 +128,11 @@ static void w_crc(writer_t *w)
     }
     uint16_t crc = crc16_ccitt_false((const uint8_t *)w->buf, w->len);
     char hex[8];
-    snprintf(hex, sizeof hex, "%04X", (unsigned)crc);   /* uppercase */
+    int n = snprintf(hex, sizeof hex, "%04X", (unsigned)crc);   /* uppercase */
+    if (n != 4) {
+        w->overflow = 1;
+        return;
+    }
     w_raw(w, hex, 4);
 }
 
@@ -141,6 +160,9 @@ static qris_err_t build(const char *base, uint32_t amount, int dynamic,
     size_t amount_len = 0;
     if (dynamic) {
         int n = snprintf(amount_str, sizeof amount_str, "%lu", (unsigned long)amount);
+        if (n <= 0 || (size_t)n >= sizeof amount_str) {
+            return QRIS_ERR_AMOUNT;             /* tidak mungkin untuk 1..999999 */
+        }
         amount_len = (size_t)n;
     }
 

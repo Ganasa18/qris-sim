@@ -20,14 +20,19 @@ static void on_audio_done(void)
     store_dispatch_type(ACT_AUDIO_DONE);
 }
 
-void app_start(const net_config_t *net)
+bool app_start(const net_config_t *net)
 {
     app_log("app", "start");
-    store_init();
+    if (!store_init()) {
+        return false;            /* tanpa store tidak ada jalur event yang aman */
+    }
     payment_service_init();
     audio_service_init(audio_emit);
     vendor_audio_register_done_cb(on_audio_done);
 
     app_ui_start();              /* router menampilkan Boot (loading) */
-    net_service_start(net);      /* thread sendiri: NTP -> net -> MQTT */
+    if (!net_service_start(net)) {
+        return false;            /* thread net gagal dibuat */
+    }
+    return true;
 }

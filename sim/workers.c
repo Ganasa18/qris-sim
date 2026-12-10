@@ -24,22 +24,29 @@ typedef struct {
     uint32_t   amount;
 } job_t;
 
-static void make_json(uint32_t amount, char *out, size_t len)
+/* Return false kalau jam tidak terbaca atau JSON tidak muat utuh. */
+static bool make_json(uint32_t amount, char *out, size_t len)
 {
     time_t now = time(NULL);
     struct tm tmv;
-    localtime_r(&now, &tmv);
-    unsigned seq = atomic_fetch_add(&s_seq, 1) + 1;
-    snprintf(out, len,
+    if (now == (time_t)-1 || localtime_r(&now, &tmv) == NULL) {
+        return false;
+    }
+    unsigned seq = atomic_fetch_add(&s_seq, 1) + 1;   /* unsigned: wrap terdefinisi */
+    int n = snprintf(out, len,
              "{\"trx_id\":\"QRIS-%04d%02d%02d-%05u\",\"amount\":%lu,\"timestamp\":%lld}",
              tmv.tm_year + 1900, tmv.tm_mon + 1, tmv.tm_mday, seq,
              (unsigned long)amount, (long long)now);
+    return n > 0 && (size_t)n < len;
 }
 
 static void publish_new(uint32_t amount)
 {
     char json[PAYMENT_JSON_MAX + 1];
-    make_json(amount, json, sizeof json);
+    if (!make_json(amount, json, sizeof json)) {
+        app_log("worker", "gagal membuat JSON payment");
+        return;
+    }
     pthread_mutex_lock(&s_last_lock);
     memcpy(s_last_json, json, sizeof json);
     pthread_mutex_unlock(&s_last_lock);
@@ -90,20 +97,25 @@ static void *worker(void *arg)
     return NULL;
 }
 
+/* Pemilik job: thread worker (free di awal worker), atau spawn() sendiri
+ * kalau thread gagal dibuat. Tidak ada jalur yang membebaskan dua kali. */
 static void spawn(job_kind_t kind, uint32_t amount)
 {
     job_t *job = malloc(sizeof *job);
     if (job == NULL) {
+        app_log("worker", "malloc job gagal, pemicu diabaikan");
         return;
     }
     job->kind = kind;
     job->amount = amount;
     pthread_t th;
-    if (pthread_create(&th, NULL, worker, job) != 0) {
+    int rc = pthread_create(&th, NULL, worker, job);
+    if (rc != 0) {
+        app_log("worker", "pthread_create gagal rc=%d, pemicu diabaikan", rc);
         free(job);
         return;
     }
-    pthread_detach(th);
+    (void)pthread_detach(th);
 }
 
 void sim_trigger_payment(uint32_t amount)  { spawn(JOB_PAY, amount); }

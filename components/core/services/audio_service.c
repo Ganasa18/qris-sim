@@ -49,26 +49,56 @@ void audio_service_init(audio_emit_fn_t emit_fn)
     s_idx = 0;
 }
 
-/* Coba putar clip s_idx dari item head. */
+/* Item head selesai: buang dari antrean. Return true kalau item berikutnya
+ * sudah dimulai (s_idx = 0, STARTED dikirim), false kalau antrean kosong. */
+static bool finish_head(void)
+{
+    app_log("audio", "selesai %s", s_q[s_head].pay.trx_id);
+    s_head = (uint8_t)((s_head + 1) % AUDIO_QUEUE_CAP);
+    s_count--;
+
+    if (s_count > 0) {
+        s_idx = 0;
+        emit(ACT_AUDIO_STARTED, &s_q[s_head].pay);   /* item berikutnya (burst) */
+        return true;
+    }
+    s_state = PLAYER_IDLE;
+    emit(ACT_AUDIO_QUEUE_EMPTY, NULL);
+    return false;
+}
+
+/* Putar clip s_idx dari item head. Clip yang ditolak vendor (selain BUSY)
+ * dilewati di dalam LOOP, bukan rekursi: jumlah putaran dibatasi total
+ * clip di antrean (<= AUDIO_QUEUE_CAP x (RUPIAH_CLIPS_MAX + 2)), dan stack
+ * tidak bertambah walau vendor menolak semuanya. */
 static void play_current(uint32_t now_ms)
 {
-    const announcement_t *it = &s_q[s_head];
-    int rc = vendor_audio_play(it->clips[s_idx]);
+    for (;;) {
+        const announcement_t *it = &s_q[s_head];
+        int rc = vendor_audio_play(it->clips[s_idx]);
 
-    if (rc == VSDK_OK) {
-        s_state = PLAYER_PLAYING;
-    } else if (rc == VSDK_ERR_BUSY) {
-        /* Seharusnya tidak terjadi (kita selalu menunggu done), tapi kalau
-         * terjadi: JANGAN sleep di thread UI. Coba lagi lewat tick. */
-        app_log("audio", "vendor BUSY (-4) di %s, retry %d ms",
-                it->clips[s_idx], AUDIO_RETRY_MS);
-        s_state = PLAYER_RETRY;
-        s_retry_at = now_ms + AUDIO_RETRY_MS;
-    } else {
+        if (rc == VSDK_OK) {
+            s_state = PLAYER_PLAYING;
+            return;
+        }
+        if (rc == VSDK_ERR_BUSY) {
+            /* Seharusnya tidak terjadi (kita selalu menunggu done), tapi kalau
+             * terjadi: JANGAN sleep di thread UI. Coba lagi lewat tick. */
+            app_log("audio", "vendor BUSY (-4) di %s, retry %d ms",
+                    it->clips[s_idx], AUDIO_RETRY_MS);
+            s_state = PLAYER_RETRY;
+            s_retry_at = now_ms + AUDIO_RETRY_MS;
+            return;
+        }
         app_log("audio", "vendor_audio_play(%s) gagal rc=%d, clip dilewati",
                 it->clips[s_idx], rc);
-        s_state = PLAYER_PLAYING;           /* anggap selesai, lanjut */
-        audio_service_on_clip_done(now_ms);
+        s_idx++;
+        if (s_idx < it->n) {
+            continue;                       /* clip berikutnya, item sama */
+        }
+        if (!finish_head()) {
+            return;                         /* antrean habis */
+        }
     }
 }
 
@@ -81,6 +111,9 @@ static void start_head(uint32_t now_ms)
 
 bool audio_service_enqueue(const payment_t *pay, uint32_t now_ms)
 {
+    if (pay == NULL) {
+        return false;
+    }
     if (s_count >= AUDIO_QUEUE_CAP) {
         app_log("audio", "ANTREAN PENUH (%d): %s tidak diumumkan",
                 AUDIO_QUEUE_CAP, pay->trx_id);
@@ -129,17 +162,8 @@ void audio_service_on_clip_done(uint32_t now_ms)
         play_current(now_ms);               /* clip berikutnya, item sama */
         return;
     }
-
-    /* item selesai utuh */
-    app_log("audio", "selesai %s", s_q[s_head].pay.trx_id);
-    s_head = (uint8_t)((s_head + 1) % AUDIO_QUEUE_CAP);
-    s_count--;
-
-    if (s_count > 0) {
-        start_head(now_ms);                 /* item berikutnya (burst) */
-    } else {
-        s_state = PLAYER_IDLE;
-        emit(ACT_AUDIO_QUEUE_EMPTY, NULL);
+    if (finish_head()) {                    /* item selesai utuh */
+        play_current(now_ms);               /* item berikutnya (burst) */
     }
 }
 

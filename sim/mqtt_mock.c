@@ -10,6 +10,7 @@
 
 #include "app_log.h"
 #include "app_types.h"
+#include "safe_str.h"
 #include "mqtt_port.h"
 #include "osal.h"
 #include "sim.h"
@@ -31,7 +32,7 @@ static const char *s_topic = "soundbox/pay";
 /* Salin paling banyak PAYMENT_JSON_MAX byte + '\0' (tanpa strncpy). */
 static void copy_msg(char *dst, const char *src)
 {
-    size_t n = strnlen(src, PAYMENT_JSON_MAX);
+    size_t n = safe_strnlen(src, PAYMENT_JSON_MAX);
     memcpy(dst, src, n);
     dst[n] = '\0';
 }
@@ -89,18 +90,26 @@ static void *broker_thread(void *arg)
     return NULL;
 }
 
-void mqtt_mock_start(const char *topic)
+bool mqtt_mock_start(const char *topic)
 {
     if (topic != NULL) {
-        s_topic = topic;
+        s_topic = topic;            /* ditulis sebelum thread dibuat */
     }
     pthread_t th;
-    pthread_create(&th, NULL, broker_thread, NULL);
-    pthread_detach(th);
+    int rc = pthread_create(&th, NULL, broker_thread, NULL);
+    if (rc != 0) {
+        app_log("broker", "pthread_create gagal rc=%d", rc);
+        return false;
+    }
+    (void)pthread_detach(th);
+    return true;
 }
 
 void mqtt_mock_publish(const char *json)
 {
+    if (json == NULL) {
+        return;
+    }
     pthread_mutex_lock(&s_lock);
     push_back_locked(json);
     unsigned n = s_count;

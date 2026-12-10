@@ -10,6 +10,7 @@
  * Setiap perubahan dikirim ke UI sebagai ACT_NET_STATUS lewat store_dispatch.
  * Juga mengirim ACT_SIGNAL / ACT_BATTERY tiap 2 detik dari board.h.      */
 
+#include <stdbool.h>
 #include <stdint.h>
 
 typedef struct {
@@ -18,6 +19,7 @@ typedef struct {
     const char *topic;       /* hanya untuk log */
 } net_config_t;
 
-void net_service_start(const net_config_t *cfg);
+/* Return false kalau cfg NULL atau thread net tidak bisa dibuat. */
+bool net_service_start(const net_config_t *cfg);
 
 #endif /* NET_SERVICE_H */

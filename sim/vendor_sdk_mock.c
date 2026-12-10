@@ -38,7 +38,11 @@ static uint32_t play_wav(const char *clip)
         return 0;
     }
     char path[300];
-    snprintf(path, sizeof path, "%s/%s", s_audio_dir, clip);
+    int pn = snprintf(path, sizeof path, "%s/%s", s_audio_dir, clip);
+    if (pn < 0 || (size_t)pn >= sizeof path) {
+        app_log("vendor", "path WAV terlalu panjang: %s/%s", s_audio_dir, clip);
+        return 0;
+    }
     SDL_AudioSpec spec;
     Uint8 *buf = NULL;
     Uint32 len = 0;
@@ -89,11 +93,16 @@ static void *audio_thread(void *arg)
     return NULL;
 }
 
-void vendor_mock_init(bool sound, const char *audio_dir)
+bool vendor_mock_init(bool sound, const char *audio_dir)
 {
     s_sound = sound;
     if (audio_dir != NULL) {
-        snprintf(s_audio_dir, sizeof s_audio_dir, "%s", audio_dir);
+        int n = snprintf(s_audio_dir, sizeof s_audio_dir, "%s", audio_dir);
+        if (n < 0 || (size_t)n >= sizeof s_audio_dir) {
+            app_log("vendor", "--audio-dir terlalu panjang (maks %zu)",
+                    sizeof s_audio_dir - 1);
+            return false;
+        }
     }
     if (s_sound) {
         if (SDL_InitSubSystem(SDL_INIT_AUDIO) == 0) {
@@ -109,13 +118,26 @@ void vendor_mock_init(bool sound, const char *audio_dir)
         }
         app_log("vendor", "suara %s (%s)", s_dev ? "AKTIF" : "gagal dibuka", s_audio_dir);
     }
+    /* s_sound, s_dev, s_audio_dir ditulis SEBELUM thread audio dibuat dan
+     * tidak diubah lagi: pthread_create memberi happens-before. */
     pthread_t th;
-    pthread_create(&th, NULL, audio_thread, NULL);
-    pthread_detach(th);
+    int rc = pthread_create(&th, NULL, audio_thread, NULL);
+    if (rc != 0) {
+        app_log("vendor", "pthread_create audio gagal rc=%d", rc);
+        return false;
+    }
+    (void)pthread_detach(th);
+    return true;
 }
 
 int vendor_audio_play(const char *clip_name)
 {
+    /* Nama clip harus muat utuh: nama terpotong = clip lain yang diputar. */
+    if (clip_name == NULL || clip_name[0] == '\0' ||
+        memchr(clip_name, '\0', sizeof s_clip) == NULL) {
+        app_log("vendor", "audio nama clip tidak valid -> -1");
+        return VSDK_ERR_FAIL;
+    }
     pthread_mutex_lock(&s_lock);
     if (s_playing) {
         pthread_mutex_unlock(&s_lock);
@@ -124,7 +146,7 @@ int vendor_audio_play(const char *clip_name)
     }
     s_playing = true;
     s_request = true;
-    snprintf(s_clip, sizeof s_clip, "%s", clip_name);
+    (void)snprintf(s_clip, sizeof s_clip, "%s", clip_name);   /* panjang sudah dicek */
     pthread_cond_signal(&s_cond);
     pthread_mutex_unlock(&s_lock);
 

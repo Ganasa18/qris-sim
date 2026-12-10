@@ -24,7 +24,7 @@ sudo apt install build-essential cmake git python3 libsdl2-dev
 
 cmake -S . -B build
 cmake --build build -j
-ctest --test-dir build --output-on-failure     # 7 unit-test executables
+ctest --test-dir build --output-on-failure     # 10 test executables (~15 s)
 
 ./build/qris_soundbox_sim                      # run from the repository root
 ```
@@ -173,7 +173,7 @@ export again from the Editor (Ctrl+B).
 
 ## 4. Tests
 
-`ctest` runs seven executables against `core/` only:
+`ctest` runs ten executables. None of them needs LVGL or a display.
 
 | Test | Covers |
 |---|---|
@@ -184,6 +184,35 @@ export again from the Editor (Ctrl+B).
 | `test_audio` | One announcement ends with `rupiah.wav`; a burst does not cut the first announcement; `-4` busy retried by tick; a full queue rejects without overwriting |
 | `test_reducer` | Route transitions: boot to idle, timeout, cancel/back, static QR, success max(4 s, audio), amount mismatch to Failed and back |
 | `test_store_flow` | Raw JSON to announcement end to end, including a duplicate during playback and a burst |
+| `test_hardening` | NULL, empty, oversized, and malformed input for every public parser; a payload with an embedded NUL; exactly 255 vs 256 bytes; a full store queue; cJSON allocation failure at every allocation point; vendor audio failing on every clip |
+| `test_concurrency` | The real threads (mock broker, workers, net reconnect, store) plus a threaded fake vendor: 23 payments including bursts, duplicates, and a network drop give exactly 23 complete announcements; then 4 threads flood the store queue |
+| `fuzz_parsers` | Mutation fuzzing of the MQTT/JSON path, `payment_parse`, the QRIS TLV parser/builder, and the rupiah functions (100,000 inputs in `ctest`) |
+
+### Sanitizers, release build, fuzzing
+
+Use one build directory per mode. `QRIS_BUILD_SIM=OFF` keeps these builds small.
+
+```bash
+# AddressSanitizer + UndefinedBehaviorSanitizer (+ LeakSanitizer on Linux)
+cmake -S . -B build-asan -DQRIS_BUILD_SIM=OFF -DQRIS_SANITIZE=address,undefined
+cmake --build build-asan -j && ctest --test-dir build-asan --output-on-failure
+
+# ThreadSanitizer (separately: it cannot be combined with ASan)
+cmake -S . -B build-tsan -DQRIS_BUILD_SIM=OFF -DQRIS_SANITIZE=thread
+cmake --build build-tsan -j && ctest --test-dir build-tsan --output-on-failure
+
+# Optimized release build
+cmake -S . -B build-rel -DQRIS_BUILD_SIM=OFF -DCMAKE_BUILD_TYPE=Release
+cmake --build build-rel -j && ctest --test-dir build-rel --output-on-failure
+
+# Longer fuzzing run (iterations, seed)
+./build-asan/tests/fuzz_parsers 1000000 1234
+```
+
+`fuzz_parsers` also defines `LLVMFuzzerTestOneInput`. With `-DQRIS_LIBFUZZER` its own
+`main()` is left out, so it is ready for a libFuzzer build with Clang
+(`-fsanitize=fuzzer,address`). That build has not been tried yet, because the machine
+used so far only had GCC. The GCC mutation fuzzer above is what has been run.
 
 ---
 

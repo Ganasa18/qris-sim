@@ -14,12 +14,19 @@ static const char *say(uint32_t n)
         return "(ditolak)";
     }
     buf[0] = '\0';
+    size_t used = 0;
     for (int i = 0; i < k; i++) {
-        size_t len = strlen(clips[i]) - 4;     /* buang ".wav" */
-        if (i > 0) {
-            strcat(buf, " ");
+        size_t len = strlen(clips[i]);
+        if (len < 4) {
+            return "(nama clip aneh)";
         }
-        strncat(buf, clips[i], len);
+        len -= 4;                              /* buang ".wav" */
+        int w = snprintf(buf + used, sizeof buf - used, "%s%.*s",
+                         i > 0 ? " " : "", (int)len, clips[i]);
+        if (w < 0 || (size_t)w >= sizeof buf - used) {
+            return "(buffer test kurang)";
+        }
+        used += (size_t)w;
     }
     return buf;
 }

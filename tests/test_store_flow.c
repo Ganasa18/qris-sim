@@ -18,7 +18,11 @@ static void raw(const char *json)
     action_t a;
     memset(&a, 0, sizeof a);
     a.type = ACT_PAYMENT_RAW;
-    strcpy(a.d.raw, json);
+    size_t n = strlen(json);
+    if (n >= sizeof a.d.raw) {
+        return;                     /* test bug: JSON terlalu panjang */
+    }
+    memcpy(a.d.raw, json, n + 1);
     store_dispatch(&a);
 }
 
@@ -34,7 +38,7 @@ static void finish_audio(void)
 int main(void)
 {
     fakes_reset();
-    store_init();
+    CHECK(store_init());
     payment_service_init();
     audio_service_init(emit);
 

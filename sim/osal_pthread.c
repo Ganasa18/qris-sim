@@ -1,9 +1,19 @@
 /* OSAL untuk Linux/WSL: pthread + clock_gettime. */
 #include "osal.h"
 
+#include <errno.h>
 #include <pthread.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
+
+/* Kegagalan lock/unlock pada mutex yang valid = bug program (EINVAL,
+ * EDEADLK). Melanjutkan tanpa lock lebih berbahaya daripada berhenti. */
+static void fatal(const char *what, int rc)
+{
+    fprintf(stderr, "osal: %s gagal (rc=%d), program dihentikan\n", what, rc);
+    abort();
+}
 
 static struct timespec s_boot;
 static pthread_once_t  s_once = PTHREAD_ONCE_INIT;
@@ -36,7 +46,10 @@ void osal_sleep_ms(uint32_t ms)
     t.tv_sec = (time_t)(ms / 1000u);
     t.tv_nsec = (long)(ms % 1000u) * 1000000L;
     while (nanosleep(&t, &t) != 0) {
-        /* lanjut kalau terinterupsi sinyal */
+        if (errno != EINTR) {
+            return;          /* EINVAL dsb.: jangan berputar selamanya */
+        }
+        /* EINTR: lanjutkan sisa waktu (t sudah diisi nanosleep) */
     }
 }
 
@@ -44,23 +57,41 @@ struct osal_mutex {
     pthread_mutex_t m;
 };
 
+/* Pemilik: pemanggil. Mutex dibuat sekali saat init dan hidup selama
+ * program berjalan (tidak ada destroy). Return NULL kalau gagal. */
 osal_mutex_t *osal_mutex_create(void)
 {
     osal_mutex_t *m = malloc(sizeof *m);      /* sekali saat init, bukan di jalur payment */
-    if (m != NULL) {
-        pthread_mutex_init(&m->m, NULL);
+    if (m == NULL) {
+        return NULL;
+    }
+    if (pthread_mutex_init(&m->m, NULL) != 0) {
+        free(m);
+        return NULL;
     }
     return m;
 }
 
 void osal_mutex_lock(osal_mutex_t *m)
 {
-    pthread_mutex_lock(&m->m);
+    if (m == NULL) {
+        fatal("mutex_lock(NULL)", EINVAL);
+    }
+    int rc = pthread_mutex_lock(&m->m);
+    if (rc != 0) {
+        fatal("pthread_mutex_lock", rc);
+    }
 }
 
 void osal_mutex_unlock(osal_mutex_t *m)
 {
-    pthread_mutex_unlock(&m->m);
+    if (m == NULL) {
+        fatal("mutex_unlock(NULL)", EINVAL);
+    }
+    int rc = pthread_mutex_unlock(&m->m);
+    if (rc != 0) {
+        fatal("pthread_mutex_unlock", rc);
+    }
 }
 
 typedef struct {
@@ -83,6 +114,11 @@ int osal_thread_create(const char *name, osal_thread_fn_t fn, void *arg,
     (void)stack_bytes;
     (void)prio;
 
+    if (fn == NULL) {
+        return -1;
+    }
+    /* Pemilik st: trampoline (free setelah menyalin), atau kita kalau
+     * pthread_create gagal. */
     thread_start_t *st = malloc(sizeof *st);
     if (st == NULL) {
         return -1;
@@ -95,6 +131,6 @@ int osal_thread_create(const char *name, osal_thread_fn_t fn, void *arg,
         free(st);
         return -1;
     }
-    pthread_detach(th);
+    (void)pthread_detach(th);   /* gagal hanya jika th invalid: tidak mungkin di sini */
     return 0;
 }

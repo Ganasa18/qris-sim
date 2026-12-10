@@ -6,11 +6,17 @@
 int rupiah_format_plain(uint32_t amount, char *out, size_t out_len)
 {
     char digits[11];
+    if (out == NULL) {
+        return -1;
+    }
     int n = snprintf(digits, sizeof digits, "%lu", (unsigned long)amount);
+    if (n <= 0 || (size_t)n >= sizeof digits) {
+        return -1;                             /* uint32 maks 10 digit: tidak terjadi */
+    }
 
     /* jumlah titik = (digit - 1) / 3 */
     size_t need = (size_t)n + (size_t)((n - 1) / 3) + 1;
-    if (out == NULL || need > out_len) {
+    if (need > out_len) {
         return -1;
     }
 
