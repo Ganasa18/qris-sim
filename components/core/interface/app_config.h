@@ -12,4 +12,9 @@
 
 #define APP_MQTT_TOPIC      "soundbox/pay"
 
+/* Pengumuman = PREFIX + nominal ("... rupiah") + SUFFIX.
+ * Isi "" untuk menghilangkan salah satunya. File ada di assets/audio. */
+#define APP_CLIP_PREFIX     "diterima.wav"    /* "Pembayaran diterima" */
+#define APP_CLIP_SUFFIX     "netzme.wav"      /* "oleh Netzme" */
+
 #endif /* APP_CONFIG_H */

@@ -17,6 +17,7 @@ static const route_t k_routes[] = {
     { ROUTE_BOOT,      boot_create,      "boot"      },
     { ROUTE_IDLE,      idle_create,      "idle"      },
     { ROUTE_AMOUNT_INPUT, amount_input_create, "amount_input" },
+    { ROUTE_FAILED,    failed_create,    "failed"    },
     { ROUTE_STATIC_QR, static_qr_create, "static_qr" },
     { ROUTE_PAYMENT,   payment_create,   "payment"   },
     { ROUTE_SUCCESS,   success_create,   "success"   },

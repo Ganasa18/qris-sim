@@ -107,6 +107,12 @@ lv_obj_t * amount_input_create(void)
 
         lv_obj_add_event_cb(lv_button_0, on_ok_clicked, LV_EVENT_CLICKED, NULL);
 
+        lv_obj_t * status_bar_0 = status_bar_create(lv_obj_0);
+        lv_obj_set_flag(status_bar_0, LV_OBJ_FLAG_FLOATING, true);
+        lv_obj_set_x(status_bar_0, -8);
+        lv_obj_set_y(status_bar_0, -26);
+        lv_obj_set_width(status_bar_0, 240);
+
         the_root = lv_obj_0;
     }
     #endif

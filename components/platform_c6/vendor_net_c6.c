@@ -10,6 +10,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "esp_crt_bundle.h"
 #include "esp_mac.h"
 #include "esp_netif_sntp.h"
 #include "freertos/FreeRTOS.h"
@@ -126,6 +127,9 @@ int vendor_net_connect(const char *apn, const char *broker)
 
         esp_mqtt_client_config_t cfg = {
             .broker.address.uri = broker,
+            /* mqtts:// -> verifikasi sertifikat broker pakai bundle CA bawaan
+             * ESP-IDF. Untuk mqtt:// biasa (tanpa TLS) baris ini diabaikan. */
+            .broker.verification.crt_bundle_attach = esp_crt_bundle_attach,
             .credentials.client_id = s_client_id,
             .session.disable_clean_session = true,      /* broker simpan QoS1 saat offline */
             .session.keepalive = 15,

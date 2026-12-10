@@ -171,7 +171,7 @@
 		<int name="subject_signal" value="3" min_value="0" max_value="4" help="Bar sinyal 4G 0..4" />
 		<int name="subject_battery" value="87" min_value="0" max_value="100" help="Baterai %" />
 		<int name="subject_online" value="1" min_value="0" max_value="1" help="1 = MQTT Online" />
-		<string name="subject_clock" value="12:34:56" />
+		<string name="subject_clock_hm" value="12:34" />
 		<int name="subject_speaker" value="0" min_value="0" max_value="1" help="1 = audio sedang diputar" />
 
 		<!-- boot / loading / error -->
@@ -197,6 +197,11 @@
 		<!-- success -->
 		<string name="subject_success_amount" value="Rp 25.500" />
 		<string name="subject_success_trx" value="QRIS-20261209-00841" />
+
+		<!-- failed: nominal yang masuk beda dari QR dinamis -->
+		<string name="subject_fail_received" value="Rp 1.500" help="Nominal yang dibayar (ditolak)" />
+		<string name="subject_fail_expected" value="Rp 15.000" help="Nominal di QR" />
+		<string name="subject_fail_trx" value="QRIS-20261209-00842" />
 
 		<!-- toast -->
 		<int name="subject_toast_visible" value="0" min_value="0" max_value="1" />

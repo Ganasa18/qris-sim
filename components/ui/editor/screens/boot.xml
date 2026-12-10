@@ -33,5 +33,9 @@
 				text="Koneksi gagal. Mencoba lagi otomatis..."
 			/>
 		</lv_obj>
+		<!-- Header. Dibuat terakhir supaya tergambar paling atas.
+		     floating: tidak ikut flex. x/y negatif menutup padding style_screen
+		     (pad_hor 8, pad_top 26) supaya menempel di pojok kiri atas layar. -->
+		<status_bar floating="true" x="-8" y="-26" width="240" />
 	</view>
 </screen>

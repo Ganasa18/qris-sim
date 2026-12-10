@@ -42,7 +42,7 @@ void app_ui_start(void)
     qris_ui_init("");                         /* daftarkan font, style, subject */
 
     /* Status bar & toast: sekali, di layer atas, tampil di semua screen */
-    status_bar_create(lv_layer_top());
+    /* status_bar ada di dalam setiap screen (XML), supaya terlihat di Editor */
     toast_create(lv_layer_top());
 
     ui_events_set_sink(ui_sink);

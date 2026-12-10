@@ -20,7 +20,7 @@
 		<!-- Header -->
 		<lv_label
 			x="10"
-			y="12"
+			y="28"
 			width="220"
 			height="18"
 			text="SCAN UNTUK BAYAR"
@@ -31,12 +31,12 @@
 		</lv_label>
 
 		<!-- Payment amount -->
-		<lv_label x="10" y="32" width="220" height="30" bind_text="subject_pay_amount" style_text_align="center">
+		<lv_label x="10" y="46" width="220" height="30" bind_text="subject_pay_amount" style_text_align="center">
 			<style name="style_title" />
 		</lv_label>
 
 		<!-- QR Code -->
-		<lv_obj align="top_mid" y="70" width="content" height="content" scrollable="false">
+		<lv_obj align="top_mid" y="78" width="content" height="content" scrollable="false">
 			<style name="style_qr_card" />
 
 			<lv_qrcode
@@ -56,7 +56,7 @@
 		<!-- PAYMENT STATUS AND COUNTDOWN -->
 		<lv_obj
 			x="10"
-			y="260"
+			y="262"
 			width="220"
 			height="22"
 			flex_flow="row"
@@ -115,7 +115,7 @@
 		<!-- Offline warning -->
 		<lv_label
 			x="10"
-			y="280"
+			y="284"
 			width="220"
 			height="14"
 			text="Notifikasi bisa tertunda"
@@ -128,8 +128,11 @@
 		</lv_label>
 
 		<!-- Navigation hint -->
-		<lv_label x="10" y="296" width="220" height="18" text="Geser kanan untuk batal &gt;" style_text_align="center">
+		<lv_label x="10" y="300" width="220" height="18" text="Geser kanan untuk batal &gt;" style_text_align="center">
 			<style name="style_small" />
 		</lv_label>
+		<!-- Header (tinggi 22 px). Dibuat terakhir supaya tergambar paling atas.
+		     Area aman konten: y >= 26. -->
+		<status_bar x="0" y="0" />
 	</view>
 </screen>

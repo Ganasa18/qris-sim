@@ -19,7 +19,7 @@
 		<!-- Header -->
 		<lv_label
 			x="10"
-			y="12"
+			y="28"
 			width="220"
 			height="18"
 			text="QRIS STATIS"
@@ -32,7 +32,7 @@
 		<!-- Merchant name with automatic marquee -->
 		<lv_label
 			x="10"
-			y="32"
+			y="46"
 			width="220"
 			height="26"
 			bind_text="subject_merchant"
@@ -43,7 +43,7 @@
 		</lv_label>
 
 		<!-- QR Code -->
-		<lv_obj align="top_mid" y="70" width="content" height="content" scrollable="false">
+		<lv_obj align="top_mid" y="76" width="content" height="content" scrollable="false">
 			<style name="style_qr_card" />
 
 			<lv_qrcode
@@ -72,5 +72,8 @@
 		>
 			<style name="style_small" />
 		</lv_label>
+		<!-- Header (tinggi 22 px). Dibuat terakhir supaya tergambar paling atas.
+		     Area aman konten: y >= 26. -->
+		<status_bar x="0" y="0" />
 	</view>
 </screen>

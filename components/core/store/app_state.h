@@ -35,6 +35,10 @@ typedef struct {
     uint32_t  success_shown_ms;
     bool      audio_busy;         /* antrean audio belum kosong */
 
+    /* failed: pembayaran ditolak karena nominal != QR dinamis */
+    payment_t failed;             /* yang ditolak (nominal yang dikirim) */
+    uint32_t  failed_shown_ms;
+
     /* umpan balik singkat */
     toast_kind_t toast;
     uint32_t     toast_until_ms;
@@ -44,6 +48,7 @@ typedef struct {
     uint32_t tx_count_today;      /* 0 -> Idle menampilkan "belum ada transaksi" */
     uint32_t dup_ignored;
     uint32_t rejected;
+    uint32_t mismatched;          /* ditolak karena nominal beda */
 } app_state_t;
 
 #endif /* APP_STATE_H */

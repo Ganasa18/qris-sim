@@ -1,66 +1,246 @@
-<!-- Status bar. Dibuat SEKALI oleh C di lv_layer_top(), jadi tampil di atas
-     semua screen tanpa ikut diganti saat pindah screen.
+<!-- Status bar (tinggi 22 px). Dipasang di SETIAP screen sebagai <status_bar/>
+     (anak terakhir view, supaya tergambar paling atas), jadi terlihat di
+     preview Editor. Isinya ikut subject, jadi tetap sama di semua screen.
      Isi: sinyal 4G (0..4 bar), MQTT Online/Offline, ikon speaker, baterai, jam. -->
+<!-- Compact Status Bar -->
+<!--
+    Status Bar v3
+    Resolution: 240x22
+    Layout: Compact
+    Alignment: Vertically centered
+-->
 <component>
-    <previews>
-        <preview name="default" width="240" height="22" style_bg_color="0x0F172A"/>
-    </previews>
+	<previews>
+		<preview name="default" width="240" height="22" style_bg_color="0x0F172A" />
+	</previews>
 
-    <view width="100%" height="#statusbar_h" flex_flow="row"
-          style_flex_main_place="space_between" style_flex_cross_place="center"
-          style_bg_color="#color_panel" style_bg_opa="100%" style_border_width="0"
-          style_radius="0" style_pad_hor="6" style_pad_ver="0" style_pad_column="6"
-          scrollable="false" clickable="false">
+	<view
+		width="100%"
+		height="#statusbar_h"
+		flex_flow="row"
+		style_flex_main_place="space_between"
+		style_flex_cross_place="center"
+		style_flex_track_place="center"
+		style_bg_color="#color_panel"
+		style_bg_opa="100%"
+		style_border_width="0"
+		style_radius="0"
+		style_pad_all="0"
+		style_pad_hor="6"
+		style_pad_column="6"
+		scrollable="false"
+		clickable="false"
+	>
+		<!-- ========================= -->
+		<!-- LEFT: SIGNAL + 4G         -->
+		<!-- ========================= -->
 
-        <!-- Kiri: bar sinyal + "4G" -->
-        <lv_obj width="content" height="content" flex_flow="row" style_flex_cross_place="end"
-                style_pad_all="0" style_pad_column="2" style_bg_opa="0" style_border_width="0"
-                scrollable="false" clickable="false">
-            <lv_obj width="3" height="4" clickable="false">
-                <style name="style_bar_dim"/>
-                <style name="style_bar_on" selector="checked"/>
-                <bind_state_if_ge subject="subject_signal" state="checked" ref_value="1"/>
-            </lv_obj>
-            <lv_obj width="3" height="6" clickable="false">
-                <style name="style_bar_dim"/>
-                <style name="style_bar_on" selector="checked"/>
-                <bind_state_if_ge subject="subject_signal" state="checked" ref_value="2"/>
-            </lv_obj>
-            <lv_obj width="3" height="8" clickable="false">
-                <style name="style_bar_dim"/>
-                <style name="style_bar_on" selector="checked"/>
-                <bind_state_if_ge subject="subject_signal" state="checked" ref_value="3"/>
-            </lv_obj>
-            <lv_obj width="3" height="10" clickable="false">
-                <style name="style_bar_dim"/>
-                <style name="style_bar_on" selector="checked"/>
-                <bind_state_if_ge subject="subject_signal" state="checked" ref_value="4"/>
-            </lv_obj>
-            <lv_label text="4G" style_text_color="#color_muted" style_pad_left="2"/>
-        </lv_obj>
+		<lv_obj
+			width="content"
+			height="100%"
+			flex_flow="row"
+			style_flex_main_place="center"
+			style_flex_cross_place="center"
+			style_flex_track_place="center"
+			style_pad_all="0"
+			style_pad_column="4"
+			style_bg_opa="0%"
+			style_border_width="0"
+			scrollable="false"
+			clickable="false"
+		>
+			<!-- Signal bars: bottom aligned internally -->
+			<lv_obj
+				width="18"
+				height="10"
+				flex_flow="row"
+				style_flex_main_place="start"
+				style_flex_cross_place="end"
+				style_flex_track_place="center"
+				style_pad_all="0"
+				style_pad_column="2"
+				style_bg_opa="0%"
+				style_border_width="0"
+				scrollable="false"
+				clickable="false"
+			>
+				<lv_obj width="3" height="4" clickable="false">
+					<style name="style_bar_dim" />
+					<style name="style_bar_on" selector="checked" />
+					<bind_state_if_ge subject="subject_signal" state="checked" ref_value="1" />
+				</lv_obj>
 
-        <!-- Tengah: status MQTT (dua label, satu yang tampil) -->
-        <lv_label text="MQTT Online">
-            <style name="style_text_ok"/>
-            <bind_flag_if_not_eq subject="subject_online" flag="hidden" ref_value="1"/>
-        </lv_label>
-        <lv_label text="MQTT Offline">
-            <style name="style_text_bad"/>
-            <bind_flag_if_eq subject="subject_online" flag="hidden" ref_value="1"/>
-        </lv_label>
+				<lv_obj width="3" height="6" clickable="false">
+					<style name="style_bar_dim" />
+					<style name="style_bar_on" selector="checked" />
+					<bind_state_if_ge subject="subject_signal" state="checked" ref_value="2" />
+				</lv_obj>
 
-        <!-- Kanan: speaker, baterai, jam -->
-        <lv_obj width="content" height="content" flex_flow="row" style_flex_cross_place="center"
-                style_pad_all="0" style_pad_column="4" style_bg_opa="0" style_border_width="0"
-                scrollable="false" clickable="false">
-            <!-- U+F028 = LV_SYMBOL_VOLUME_MAX -->
-            <lv_label text="&#xF028;" style_text_color="#color_warn">
-                <bind_flag_if_eq subject="subject_speaker" flag="hidden" ref_value="0"/>
-            </lv_label>
-            <!-- U+F240 = LV_SYMBOL_BATTERY_FULL -->
-            <lv_label text="&#xF240;" style_text_color="#color_muted"/>
-            <lv_label bind_text="subject_battery" bind_text-fmt="%d%%"/>
-            <lv_label bind_text="subject_clock"/>
-        </lv_obj>
-    </view>
+				<lv_obj width="3" height="8" clickable="false">
+					<style name="style_bar_dim" />
+					<style name="style_bar_on" selector="checked" />
+					<bind_state_if_ge subject="subject_signal" state="checked" ref_value="3" />
+				</lv_obj>
+
+				<lv_obj width="3" height="10" clickable="false">
+					<style name="style_bar_dim" />
+					<style name="style_bar_on" selector="checked" />
+					<bind_state_if_ge subject="subject_signal" state="checked" ref_value="4" />
+				</lv_obj>
+			</lv_obj>
+
+			<!-- Network type -->
+			<lv_label text="4G" style_text_color="#color_muted" style_pad_all="0">
+				<style name="style_small" />
+			</lv_label>
+		</lv_obj>
+
+		<!-- ========================= -->
+		<!-- CENTER: MQTT STATUS       -->
+		<!-- ========================= -->
+
+		<lv_obj
+			width="0"
+			height="100%"
+			flex_grow="1"
+			flex_flow="row"
+			style_flex_main_place="center"
+			style_flex_cross_place="center"
+			style_flex_track_place="center"
+			style_pad_all="0"
+			style_pad_column="4"
+			style_bg_opa="0%"
+			style_border_width="0"
+			scrollable="false"
+			clickable="false"
+		>
+			<!-- Online -->
+			<lv_obj
+				width="6"
+				height="6"
+				style_radius="3"
+				style_border_width="0"
+				style_bg_color="#color_ok"
+				style_bg_opa="100%"
+				scrollable="false"
+				clickable="false"
+			>
+				<bind_flag_if_not_eq subject="subject_online" flag="hidden" ref_value="1" />
+			</lv_obj>
+
+			<!-- Offline -->
+			<lv_obj
+				width="6"
+				height="6"
+				style_radius="3"
+				style_border_width="0"
+				style_bg_color="#color_danger"
+				style_bg_opa="100%"
+				scrollable="false"
+				clickable="false"
+			>
+				<bind_flag_if_eq subject="subject_online" flag="hidden" ref_value="1" />
+			</lv_obj>
+
+			<lv_label text="MQTT" style_text_color="#color_muted" style_pad_all="0">
+				<style name="style_small" />
+			</lv_label>
+		</lv_obj>
+
+		<!-- ========================= -->
+		<!-- RIGHT: DEVICE STATUS      -->
+		<!-- ========================= -->
+
+		<lv_obj
+			width="content"
+			height="100%"
+			flex_flow="row"
+			style_flex_main_place="end"
+			style_flex_cross_place="center"
+			style_flex_track_place="center"
+			style_pad_all="0"
+			style_pad_column="6"
+			style_bg_opa="0%"
+			style_border_width="0"
+			scrollable="false"
+			clickable="false"
+		>
+			<!-- Speaker -->
+			<!-- Font bawaan (punya simbol LV_SYMBOL_*); style_small tidak punya ikon -->
+			<lv_label text="&#xF028;" style_text_color="#color_warn" style_pad_all="0">
+				<bind_flag_if_eq subject="subject_speaker" flag="hidden" ref_value="0" />
+			</lv_label>
+
+			<!-- Battery group -->
+			<lv_obj
+				width="content"
+				height="100%"
+				flex_flow="row"
+				style_flex_main_place="center"
+				style_flex_cross_place="center"
+				style_flex_track_place="center"
+				style_pad_all="0"
+				style_pad_column="3"
+				style_bg_opa="0%"
+				style_border_width="0"
+				scrollable="false"
+				clickable="false"
+			>
+				<!-- Battery icon: digambar dari objek, bukan font.
+				     lv_bar = badan baterai (garis tepi) + isi yang ikut subject_battery.
+				     pad 2 px memberi celah antara garis tepi dan isi. -->
+				<lv_obj
+					width="content"
+					height="content"
+					flex_flow="row"
+					style_flex_cross_place="center"
+					style_pad_all="0"
+					style_pad_column="1"
+					style_bg_opa="0%"
+					style_border_width="0"
+					scrollable="false"
+					clickable="false"
+				>
+					<lv_bar
+						width="22"
+						height="11"
+						min_value="0"
+						max_value="100"
+						bind_value="subject_battery"
+						style_radius="3"
+						style_bg_opa="0%"
+						style_border_width="1"
+						style_border_color="#color_muted"
+						style_pad_all="2"
+						style_radius-indicator="1"
+						style_bg_color-indicator="#color_muted"
+						style_bg_opa-indicator="100%"
+						clickable="false"
+					/>
+					<!-- tonjolan kutub positif -->
+					<lv_obj
+						width="2"
+						height="5"
+						style_radius="1"
+						style_bg_color="#color_muted"
+						style_bg_opa="100%"
+						style_border_width="0"
+						scrollable="false"
+						clickable="false"
+					/>
+				</lv_obj>
+
+				<!-- Battery percentage (font bawaan 14 px, redup) -->
+				<lv_label
+					bind_text="subject_battery"
+					bind_text-fmt="%d%%"
+					style_text_color="#color_muted"
+					style_pad_all="0"
+				/>
+			</lv_obj>
+
+			<!-- Clock: HH:MM (putih terang = paling menonjol di sisi kanan) -->
+			<lv_label bind_text="subject_clock_hm" style_text_color="#color_white" style_pad_all="0" />
+		</lv_obj>
+	</view>
 </component>

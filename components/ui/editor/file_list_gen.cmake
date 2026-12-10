@@ -13,6 +13,7 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/qris_ui.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/amount_input_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/boot_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/screens/failed_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/idle_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/payment_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/static_qr_gen.c

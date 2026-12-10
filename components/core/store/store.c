@@ -94,8 +94,9 @@ static void resolve_payment(action_t *a)
 
     if (rc == PAY_OK) {
         app_log("pay", "DITERIMA %s Rp %lu", pay.trx_id, (unsigned long)pay.amount);
-        if (s_state.route == ROUTE_PAYMENT && pay.amount != s_state.pay_amount) {
-            app_log("pay", "catatan: nominal %lu != QR dinamis %lu (tetap diterima)",
+        if ((s_state.route == ROUTE_PAYMENT || s_state.route == ROUTE_FAILED) &&
+            pay.amount != s_state.pay_amount) {
+            app_log("pay", "nominal %lu != QR dinamis %lu -> DITOLAK (layar Gagal)",
                     (unsigned long)pay.amount, (unsigned long)s_state.pay_amount);
         }
         a->type = ACT_PAYMENT_ACCEPTED;

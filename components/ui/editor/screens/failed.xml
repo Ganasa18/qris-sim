@@ -1,0 +1,105 @@
+<!-- Screen D: Pembayaran Ditolak.
+     Muncul saat layar Payment menunggu QR dinamis dan masuk pembayaran dengan
+     nominal BERBEDA. Tidak diumumkan, tidak dihitung transaksi.
+     Setelah 3 detik (FAILED_MS) reducer kembali ke QR yang sama (countdown
+     tetap jalan); kalau QR sudah habis waktunya -> Idle.
+     Usap kanan = batalkan QR (sama seperti di Payment). -->
+<screen>
+	<view
+		flex_flow="column"
+		style_flex_main_place="center"
+		style_flex_cross_place="center"
+		style_pad_row="8"
+		scrollable="false"
+	>
+		<style name="style_screen" />
+		<event_cb callback="on_swipe_back" trigger="gesture" />
+
+		<!-- Indikator gagal: lingkaran merah + tanda X (dua lv_line) -->
+		<lv_obj
+			width="76"
+			height="76"
+			style_radius="38"
+			style_bg_color="#color_danger"
+			style_bg_opa="100%"
+			style_border_width="0"
+			style_pad_all="0"
+			scrollable="false"
+		>
+			<lv_line
+				points="(24 24) (52 52)"
+				style_line_width="8"
+				style_line_color="#color_white"
+				style_line_rounded="true"
+			/>
+			<lv_line
+				points="(52 24) (24 52)"
+				style_line_width="8"
+				style_line_color="#color_white"
+				style_line_rounded="true"
+			/>
+		</lv_obj>
+
+		<lv_label text="Pembayaran Ditolak">
+			<style name="style_title" />
+		</lv_label>
+		<lv_label text="Nominal tidak sesuai QR">
+			<style name="style_muted" />
+		</lv_label>
+
+		<!-- Perbandingan: dibayar (merah) vs tagihan di QR -->
+		<lv_obj width="100%" height="content" flex_flow="column" style_pad_row="6" scrollable="false">
+			<style name="style_card" />
+			<!-- <style name="style_card_error" /> -->
+
+			<lv_obj
+				width="100%"
+				height="content"
+				flex_flow="row"
+				style_flex_main_place="space_between"
+				style_flex_cross_place="center"
+				style_pad_all="0"
+				style_bg_opa="0%"
+				style_border_width="0"
+				scrollable="false"
+			>
+				<lv_label text="Dibayar">
+					<style name="style_muted" />
+				</lv_label>
+				<lv_label bind_text="subject_fail_received">
+					<style name="style_header" />
+					<style name="style_text_bad" />
+				</lv_label>
+			</lv_obj>
+
+			<lv_obj
+				width="100%"
+				height="content"
+				flex_flow="row"
+				style_flex_main_place="space_between"
+				style_flex_cross_place="center"
+				style_pad_all="0"
+				style_bg_opa="0%"
+				style_border_width="0"
+				scrollable="false"
+			>
+				<lv_label text="Tagihan QR">
+					<style name="style_muted" />
+				</lv_label>
+				<lv_label bind_text="subject_fail_expected">
+					<style name="style_header" />
+				</lv_label>
+			</lv_obj>
+		</lv_obj>
+
+		<lv_label bind_text="subject_fail_trx">
+			<style name="style_small" />
+		</lv_label>
+		<lv_label text="Kembali ke QR... (geser kanan = batal)">
+			<style name="style_small" />
+		</lv_label>
+
+		<!-- Header (lihat success.xml) -->
+		<status_bar floating="true" x="-8" y="-26" width="240" />
+	</view>
+</screen>

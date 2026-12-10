@@ -2,13 +2,14 @@
 
 #include <string.h>
 
+#include "app_config.h"
 #include "app_log.h"
 #include "rupiah_clips.h"
 #include "vendor_sdk.h"
 
 typedef struct {
     payment_t   pay;
-    const char *clips[RUPIAH_CLIPS_MAX];
+    const char *clips[RUPIAH_CLIPS_MAX + 2];   /* + pembuka + penutup */
     uint8_t     n;
 } announcement_t;
 
@@ -89,15 +90,25 @@ bool audio_service_enqueue(const payment_t *pay, uint32_t now_ms)
     uint8_t slot = (uint8_t)((s_head + s_count) % AUDIO_QUEUE_CAP);
     announcement_t *it = &s_q[slot];
 
-    int n = rupiah_clips(pay->amount, it->clips, RUPIAH_CLIPS_MAX);
+    /* "Pembayaran diterima" + "dua puluh lima ribu lima ratus rupiah" + "oleh Netzme" */
+    uint8_t k = 0;
+    if (APP_CLIP_PREFIX[0] != '\0') {
+        it->clips[k++] = APP_CLIP_PREFIX;
+    }
+    int n = rupiah_clips(pay->amount, it->clips + k, RUPIAH_CLIPS_MAX);
     if (n <= 0) {
         app_log("audio", "nominal %lu tidak bisa diucapkan",
                 (unsigned long)pay->amount);
         emit(ACT_AUDIO_REJECTED, pay);
         return false;
     }
+    k = (uint8_t)(k + n);
+    if (APP_CLIP_SUFFIX[0] != '\0') {
+        it->clips[k++] = APP_CLIP_SUFFIX;
+    }
+    n = k;
     it->pay = *pay;
-    it->n = (uint8_t)n;
+    it->n = k;
     s_count++;
     app_log("audio", "antre %s (%d clip), antrean=%u",
             pay->trx_id, n, (unsigned)s_count);

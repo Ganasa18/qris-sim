@@ -33,43 +33,45 @@ static void reset(void)
 
 int main(void)
 {
-    /* ---- 1 pengumuman: 25.500 = 7 clip berurutan ---- */
+    /* ---- 1 pengumuman: 25.500 = diterima + 7 clip nominal + netzme = 9 ---- */
     reset();
     payment_t a = pay("A", 25500);
     CHECK(audio_service_enqueue(&a, 0));
     CHECK(s_ev_n == 1 && s_ev[0].type == ACT_AUDIO_STARTED);
-    CHECK(g_played_n == 1 && strcmp(g_played[0], "dua.wav") == 0);
+    CHECK(g_played_n == 1 && strcmp(g_played[0], "diterima.wav") == 0);
     CHECK(audio_service_is_busy());
 
-    for (int i = 0; i < 6; i++) {
+    for (int i = 0; i < 8; i++) {
         audio_service_on_clip_done(0);       /* "clip selesai" dari vendor */
     }
-    CHECK(g_played_n == 7);
-    CHECK(strcmp(g_played[6], "rupiah.wav") == 0);
+    CHECK(g_played_n == 9);
+    CHECK(strcmp(g_played[1], "dua.wav") == 0);
+    CHECK(strcmp(g_played[7], "rupiah.wav") == 0);
+    CHECK(strcmp(g_played[8], "netzme.wav") == 0);
     audio_service_on_clip_done(0);
     CHECK(s_ev[s_ev_n - 1].type == ACT_AUDIO_QUEUE_EMPTY);
     CHECK(!audio_service_is_busy());
 
     /* ---- burst: B datang saat A baru di clip ke-2 ---- */
     reset();
-    payment_t b = pay("B", 15000);           /* lima belas ribu rupiah = 4 clip */
+    payment_t b = pay("B", 15000);           /* diterima + lima belas ribu rupiah + netzme = 6 */
     audio_service_enqueue(&a, 0);
     audio_service_on_clip_done(0);           /* A clip 2 mulai */
     audio_service_enqueue(&b, 500);          /* datang 500 ms kemudian */
     CHECK(g_played_n == 2);                  /* B TIDAK memotong A */
     CHECK(audio_service_pending() == 2);
-    for (int i = 0; i < 6; i++) {
+    for (int i = 0; i < 8; i++) {
         audio_service_on_clip_done(0);       /* habiskan A */
     }
-    CHECK(g_played_n == 8);                  /* 7 clip A + clip pertama B */
-    CHECK(strcmp(g_played[6], "rupiah.wav") == 0);
-    CHECK(strcmp(g_played[7], "lima.wav") == 0);
+    CHECK(g_played_n == 10);                 /* 9 clip A + clip pertama B */
+    CHECK(strcmp(g_played[8], "netzme.wav") == 0);
+    CHECK(strcmp(g_played[9], "diterima.wav") == 0);
     CHECK(s_ev[s_ev_n - 1].type == ACT_AUDIO_STARTED);
     CHECK(strcmp(s_ev[s_ev_n - 1].d.pay.trx_id, "B") == 0);
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 6; i++) {
         audio_service_on_clip_done(0);
     }
-    CHECK(g_played_n == 11);
+    CHECK(g_played_n == 15);
     CHECK(s_ev[s_ev_n - 1].type == ACT_AUDIO_QUEUE_EMPTY);
 
     /* ---- vendor BUSY (-4): retry lewat tick 50 ms, bukan sleep ---- */
@@ -80,7 +82,7 @@ int main(void)
     audio_service_tick(1020);
     CHECK(g_played_n == 0);                  /* belum 50 ms */
     audio_service_tick(1050);
-    CHECK(g_played_n == 1 && strcmp(g_played[0], "dua.wav") == 0);
+    CHECK(g_played_n == 1 && strcmp(g_played[0], "diterima.wav") == 0);
 
     /* ---- antrean penuh: item ke-9 ditolak, tidak menimpa ---- */
     reset();

@@ -109,7 +109,7 @@ lv_style_t style_toast_error;
 lv_subject_t subject_signal;
 lv_subject_t subject_battery;
 lv_subject_t subject_online;
-lv_subject_t subject_clock;
+lv_subject_t subject_clock_hm;
 lv_subject_t subject_speaker;
 lv_subject_t subject_boot_text;
 lv_subject_t subject_boot_error;
@@ -121,6 +121,9 @@ lv_subject_t subject_pay_amount;
 lv_subject_t subject_countdown;
 lv_subject_t subject_success_amount;
 lv_subject_t subject_success_trx;
+lv_subject_t subject_fail_received;
+lv_subject_t subject_fail_expected;
+lv_subject_t subject_fail_trx;
 lv_subject_t subject_toast_visible;
 lv_subject_t subject_toast_kind;
 lv_subject_t subject_toast_text;
@@ -308,13 +311,13 @@ void qris_ui_init_gen(const char * asset_path)
     lv_subject_init_int(&subject_online, 1);
     lv_subject_set_min_value_int(&subject_online, 0);
     lv_subject_set_max_value_int(&subject_online, 1);
-    static char subject_clock_buf[UI_SUBJECT_STRING_LENGTH];
-    static char subject_clock_prev_buf[UI_SUBJECT_STRING_LENGTH];
-    lv_subject_init_string(&subject_clock,
-                           subject_clock_buf,
-                           subject_clock_prev_buf,
+    static char subject_clock_hm_buf[UI_SUBJECT_STRING_LENGTH];
+    static char subject_clock_hm_prev_buf[UI_SUBJECT_STRING_LENGTH];
+    lv_subject_init_string(&subject_clock_hm,
+                           subject_clock_hm_buf,
+                           subject_clock_hm_prev_buf,
                            UI_SUBJECT_STRING_LENGTH,
-                           "12:34:56"
+                           "12:34"
                           );
     lv_subject_init_int(&subject_speaker, 0);
     lv_subject_set_min_value_int(&subject_speaker, 0);
@@ -377,6 +380,30 @@ void qris_ui_init_gen(const char * asset_path)
                            UI_SUBJECT_STRING_LENGTH,
                            "QRIS-20261209-00841"
                           );
+    static char subject_fail_received_buf[UI_SUBJECT_STRING_LENGTH];
+    static char subject_fail_received_prev_buf[UI_SUBJECT_STRING_LENGTH];
+    lv_subject_init_string(&subject_fail_received,
+                           subject_fail_received_buf,
+                           subject_fail_received_prev_buf,
+                           UI_SUBJECT_STRING_LENGTH,
+                           "Rp 1.500"
+                          );
+    static char subject_fail_expected_buf[UI_SUBJECT_STRING_LENGTH];
+    static char subject_fail_expected_prev_buf[UI_SUBJECT_STRING_LENGTH];
+    lv_subject_init_string(&subject_fail_expected,
+                           subject_fail_expected_buf,
+                           subject_fail_expected_prev_buf,
+                           UI_SUBJECT_STRING_LENGTH,
+                           "Rp 15.000"
+                          );
+    static char subject_fail_trx_buf[UI_SUBJECT_STRING_LENGTH];
+    static char subject_fail_trx_prev_buf[UI_SUBJECT_STRING_LENGTH];
+    lv_subject_init_string(&subject_fail_trx,
+                           subject_fail_trx_buf,
+                           subject_fail_trx_prev_buf,
+                           UI_SUBJECT_STRING_LENGTH,
+                           "QRIS-20261209-00842"
+                          );
     lv_subject_init_int(&subject_toast_visible, 0);
     lv_subject_set_min_value_int(&subject_toast_visible, 0);
     lv_subject_set_max_value_int(&subject_toast_visible, 1);
@@ -421,7 +448,7 @@ void qris_ui_init_gen(const char * asset_path)
     lv_xml_register_subject(NULL, "subject_signal", &subject_signal);
     lv_xml_register_subject(NULL, "subject_battery", &subject_battery);
     lv_xml_register_subject(NULL, "subject_online", &subject_online);
-    lv_xml_register_subject(NULL, "subject_clock", &subject_clock);
+    lv_xml_register_subject(NULL, "subject_clock_hm", &subject_clock_hm);
     lv_xml_register_subject(NULL, "subject_speaker", &subject_speaker);
     lv_xml_register_subject(NULL, "subject_boot_text", &subject_boot_text);
     lv_xml_register_subject(NULL, "subject_boot_error", &subject_boot_error);
@@ -433,6 +460,9 @@ void qris_ui_init_gen(const char * asset_path)
     lv_xml_register_subject(NULL, "subject_countdown", &subject_countdown);
     lv_xml_register_subject(NULL, "subject_success_amount", &subject_success_amount);
     lv_xml_register_subject(NULL, "subject_success_trx", &subject_success_trx);
+    lv_xml_register_subject(NULL, "subject_fail_received", &subject_fail_received);
+    lv_xml_register_subject(NULL, "subject_fail_expected", &subject_fail_expected);
+    lv_xml_register_subject(NULL, "subject_fail_trx", &subject_fail_trx);
     lv_xml_register_subject(NULL, "subject_toast_visible", &subject_toast_visible);
     lv_xml_register_subject(NULL, "subject_toast_kind", &subject_toast_kind);
     lv_xml_register_subject(NULL, "subject_toast_text", &subject_toast_text);

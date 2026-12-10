@@ -13,3 +13,9 @@ __pycache__/
 
 # catatan/alat lokal
 .claude-flow/
+
+# suara pria (lisensi pribadi, BUKAN untuk didistribusikan)
+assets/custom_audio/
+assets/audio_custom_wav/
+# cadangan lokal (isi = assets/audio versi TTS)
+assets/audio_tts_backup/

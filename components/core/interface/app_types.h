@@ -17,6 +17,7 @@
 
 #define PAYMENT_TIMEOUT_MS   30000u   /* countdown QR dinamis */
 #define SUCCESS_MIN_MS       4000u    /* Success tampil minimal 4 detik */
+#define FAILED_MS            3000u    /* layar Gagal tampil 3 detik, lalu kembali ke QR */
 #define TOAST_MS             1800u
 
 typedef enum {
@@ -26,6 +27,7 @@ typedef enum {
     ROUTE_PAYMENT = 3,
     ROUTE_SUCCESS = 4,
     ROUTE_AMOUNT_INPUT = 5,   /* A2: keypad penuh "Nominal lain" */
+    ROUTE_FAILED = 6,         /* pembayaran ditolak: nominal beda dari QR dinamis */
     ROUTE_COUNT
 } route_id_t;
 

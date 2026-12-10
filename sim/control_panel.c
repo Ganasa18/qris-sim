@@ -67,7 +67,7 @@ static void add_button(lv_obj_t *parent, const char *text, const char *key)
 
 static const char *route_name(route_id_t r)
 {
-    static const char *const n[] = { "Boot", "Idle", "Static QR", "Payment", "Success", "Nominal lain" };
+    static const char *const n[] = { "Boot", "Idle", "Static QR", "Payment", "Success", "Nominal lain", "Gagal" };
     return (unsigned)r < ROUTE_COUNT ? n[r] : "?";
 }
 

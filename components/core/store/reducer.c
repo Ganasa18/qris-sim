@@ -85,6 +85,27 @@ static void back_to_idle(app_state_t *s, toast_kind_t why)
     }
 }
 
+/* QR dinamis masih menunggu dibayar (Payment, atau Gagal yang akan kembali ke Payment). */
+static bool qr_waiting(const app_state_t *s)
+{
+    return s->route == ROUTE_PAYMENT || s->route == ROUTE_FAILED;
+}
+
+/* Gagal tampil FAILED_MS, lalu kembali ke QR yang sama kalau masih berlaku. */
+static void maybe_leave_failed(app_state_t *s)
+{
+    if (s->route != ROUTE_FAILED ||
+        (uint32_t)(s->now_ms - s->failed_shown_ms) < FAILED_MS) {
+        return;
+    }
+    s->countdown_s = seconds_left(s);
+    if (s->countdown_s > 0) {
+        s->route = ROUTE_PAYMENT;                     /* QR yang sama, countdown lanjut */
+    } else {
+        back_to_idle(s, TOAST_EXPIRED);
+    }
+}
+
 /* Success boleh selesai kalau audio sudah kosong DAN sudah >= 4 detik.
  * Dicek di SETIAP tick (bukan hanya saat QUEUE_EMPTY) karena untuk nominal
  * pendek audio selesai duluan (2,8 s) dan layar masih harus menunggu 4 s. */
@@ -109,6 +130,7 @@ void reducer(app_state_t *s, const action_t *a, effects_t *fx)
             }
         }
         maybe_leave_success(s);
+        maybe_leave_failed(s);
         if (s->toast != TOAST_NONE &&
             (int32_t)(s->now_ms - s->toast_until_ms) >= 0) {
             s->toast = TOAST_NONE;
@@ -193,7 +215,7 @@ void reducer(app_state_t *s, const action_t *a, effects_t *fx)
         break;
 
     case ACT_CANCEL:
-        if (s->route == ROUTE_PAYMENT || s->route == ROUTE_STATIC_QR) {
+        if (qr_waiting(s) || s->route == ROUTE_STATIC_QR) {
             back_to_idle(s, TOAST_CANCELLED);
         }
         break;
@@ -201,7 +223,7 @@ void reducer(app_state_t *s, const action_t *a, effects_t *fx)
     case ACT_BACK:
         /* Swipe kanan. Di Payment = batalkan QR (ada toast, supaya kasir
          * tahu QR sudah tidak berlaku). Di layar lain = kembali biasa. */
-        if (s->route == ROUTE_PAYMENT) {
+        if (qr_waiting(s)) {
             back_to_idle(s, TOAST_CANCELLED);
         } else if (s->route == ROUTE_AMOUNT_INPUT || s->route == ROUTE_STATIC_QR) {
             s->keypad_value = 0;
@@ -212,6 +234,15 @@ void reducer(app_state_t *s, const action_t *a, effects_t *fx)
 
     /* ---- payment (sudah divalidasi + dedup oleh payment_service) ---- */
     case ACT_PAYMENT_ACCEPTED:
+        if (qr_waiting(s) && a->d.pay.amount != s->pay_amount) {
+            /* Nominal beda dari QR dinamis yang sedang tampil: TOLAK.
+             * Tidak diumumkan, tidak dihitung transaksi. QR tetap menunggu. */
+            s->mismatched++;
+            s->failed = a->d.pay;
+            s->failed_shown_ms = s->now_ms;
+            s->route = ROUTE_FAILED;
+            break;
+        }
         s->tx_count_today++;
         s->audio_busy = true;                         /* sebelum STARTED tiba */
         fx_push(fx, FX_ANNOUNCE, &a->d.pay);

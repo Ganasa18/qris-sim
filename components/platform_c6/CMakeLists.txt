@@ -42,4 +42,4 @@ idf_component_register(
     REQUIRES port lvgl
     PRIV_REQUIRES driver esp_lcd esp_driver_gpio esp_driver_i2c esp_driver_i2s
                   esp_driver_spi esp_timer esp_codec_dev
-                  esp_wifi esp_netif esp_event nvs_flash mqtt)
+                  esp_wifi esp_netif esp_event nvs_flash mqtt mbedtls)

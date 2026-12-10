@@ -4,7 +4,7 @@
  *   task "vaudio" (prio 5): baca WAV dari flash -> I2S -> ES8311 -> speaker,
  *                          lalu panggil callback done dari konteks task ini.
  *
- * 18 clip WAV (16 kHz mono 16-bit, assets/audio) ditanam di firmware:
+ * 20 clip WAV (16 kHz mono 16-bit, assets/audio) ditanam di firmware:
  * CMakeLists.txt mengubahnya jadi array clip_<nama>[] (clips_gen.c).
  *
  * PA (amplifier) dinyalakan sebelum clip pertama dan baru dimatikan setelah
@@ -33,7 +33,7 @@ LOG_TAG("vendor_audio");
 #define CLIP_LIST(X) \
     X(satu) X(dua) X(tiga) X(empat) X(lima) X(enam) X(tujuh) X(delapan) \
     X(sembilan) X(sepuluh) X(sebelas) X(belas) X(puluh) X(seratus) X(ratus) \
-    X(seribu) X(ribu) X(rupiah)
+    X(seribu) X(ribu) X(rupiah) X(diterima) X(netzme)
 
 #define X_DECL(n) \
     extern const uint8_t clip_##n[]; \

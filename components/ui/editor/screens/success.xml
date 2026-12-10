@@ -132,5 +132,9 @@
 		<lv_label text="&#xF028;  Mengumumkan..." style_text_color="#color_warn">
 			<bind_flag_if_eq subject="subject_speaker" flag="hidden" ref_value="0" />
 		</lv_label>
+		<!-- Header. Dibuat terakhir supaya tergambar paling atas.
+		     floating: tidak ikut flex. x/y negatif menutup padding style_screen
+		     (pad_hor 8, pad_top 26) supaya menempel di pojok kiri atas layar. -->
+		<status_bar floating="true" x="-8" y="-26" width="240" />
 	</view>
 </screen>

@@ -118,6 +118,41 @@ int main(void)
     act(ACT_BACK, 42700, 0);                       /* swipe juga bisa */
     CHECK(S.route == ROUTE_IDLE);
 
+    /* Payment Rp 15.000 + bayar Rp 1.500 -> DITOLAK: layar Gagal, tanpa suara */
+    act(ACT_AMOUNT_SELECTED, 43000, 15000);
+    CHECK(S.route == ROUTE_PAYMENT && S.pay_amount == 15000);
+    act_pay(ACT_PAYMENT_ACCEPTED, 44000, "M1", 1500);
+    CHECK(S.route == ROUTE_FAILED);
+    CHECK(FX.n == 0);                              /* tidak diumumkan */
+    CHECK(S.tx_count_today == 0 && S.mismatched == 1);
+    CHECK(S.failed.amount == 1500 && S.pay_amount == 15000);
+    act(ACT_TICK, 44000 + FAILED_MS - 1, 0);
+    CHECK(S.route == ROUTE_FAILED);                /* belum 3 detik */
+    act(ACT_TICK, 44000 + FAILED_MS, 0);
+    CHECK(S.route == ROUTE_PAYMENT);               /* kembali ke QR yang sama */
+    CHECK(S.pay_amount == 15000 && S.countdown_s == 26);   /* countdown lanjut, tidak reset */
+
+    /* Di layar Gagal, nominal yang BENAR tetap diterima -> Success */
+    act_pay(ACT_PAYMENT_ACCEPTED, 48000, "M2", 999);
+    CHECK(S.route == ROUTE_FAILED);
+    act_pay(ACT_PAYMENT_ACCEPTED, 48500, "M3", 15000);
+    CHECK(S.route == ROUTE_SUCCESS && FX.n == 1 && S.tx_count_today == 1);
+    reducer_init_state(&S);
+    boot_to_idle();
+
+    /* Gagal saat QR hampir habis -> setelah 3 detik ke Idle + EXPIRED */
+    act(ACT_AMOUNT_SELECTED, 1000, 15000);
+    act_pay(ACT_PAYMENT_ACCEPTED, 30000, "M4", 1);
+    CHECK(S.route == ROUTE_FAILED);
+    act(ACT_TICK, 30000 + FAILED_MS, 0);
+    CHECK(S.route == ROUTE_IDLE && S.toast == TOAST_EXPIRED);
+
+    /* Swipe di layar Gagal = batalkan QR */
+    act(ACT_AMOUNT_SELECTED, 40000, 15000);
+    act_pay(ACT_PAYMENT_ACCEPTED, 41000, "M5", 2);
+    act(ACT_BACK, 41500, 0);
+    CHECK(S.route == ROUTE_IDLE && S.toast == TOAST_CANCELLED);
+
     /* Payment + payment valid baru -> Success, countdown berhenti, ANNOUNCE */
     act(ACT_AMOUNT_SELECTED, 50000, 25500);
     act_pay(ACT_PAYMENT_ACCEPTED, 52000, "A", 25500);

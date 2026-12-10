@@ -177,7 +177,7 @@ extern lv_font_t * font_small;
 extern lv_subject_t subject_signal;
 extern lv_subject_t subject_battery;
 extern lv_subject_t subject_online;
-extern lv_subject_t subject_clock;
+extern lv_subject_t subject_clock_hm;
 extern lv_subject_t subject_speaker;
 extern lv_subject_t subject_boot_text;
 extern lv_subject_t subject_boot_error;
@@ -189,6 +189,9 @@ extern lv_subject_t subject_pay_amount;
 extern lv_subject_t subject_countdown;
 extern lv_subject_t subject_success_amount;
 extern lv_subject_t subject_success_trx;
+extern lv_subject_t subject_fail_received;
+extern lv_subject_t subject_fail_expected;
+extern lv_subject_t subject_fail_trx;
 extern lv_subject_t subject_toast_visible;
 extern lv_subject_t subject_toast_kind;
 extern lv_subject_t subject_toast_text;
@@ -228,6 +231,7 @@ void qris_ui_init_gen(const char * asset_path);
 #include "components/toast_gen.h"
 #include "screens/amount_input_gen.h"
 #include "screens/boot_gen.h"
+#include "screens/failed_gen.h"
 #include "screens/idle_gen.h"
 #include "screens/payment_gen.h"
 #include "screens/static_qr_gen.h"

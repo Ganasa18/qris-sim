@@ -53,7 +53,7 @@ lv_obj_t * payment_create(void)
         lv_obj_add_event_cb(lv_obj_0, on_swipe_back, LV_EVENT_GESTURE, NULL);
         lv_obj_t * lv_label_0 = lv_label_create(lv_obj_0);
         lv_obj_set_x(lv_label_0, 10);
-        lv_obj_set_y(lv_label_0, 12);
+        lv_obj_set_y(lv_label_0, 28);
         lv_obj_set_width(lv_label_0, 220);
         lv_obj_set_height(lv_label_0, 18);
         lv_label_set_text(lv_label_0, "SCAN UNTUK BAYAR");
@@ -63,7 +63,7 @@ lv_obj_t * payment_create(void)
 
         lv_obj_t * lv_label_1 = lv_label_create(lv_obj_0);
         lv_obj_set_x(lv_label_1, 10);
-        lv_obj_set_y(lv_label_1, 32);
+        lv_obj_set_y(lv_label_1, 46);
         lv_obj_set_width(lv_label_1, 220);
         lv_obj_set_height(lv_label_1, 30);
         lv_label_bind_text(lv_label_1, &subject_pay_amount, NULL);
@@ -72,7 +72,7 @@ lv_obj_t * payment_create(void)
 
         lv_obj_t * lv_obj_1 = lv_obj_create(lv_obj_0);
         lv_obj_set_align(lv_obj_1, LV_ALIGN_TOP_MID);
-        lv_obj_set_y(lv_obj_1, 70);
+        lv_obj_set_y(lv_obj_1, 78);
         lv_obj_set_width(lv_obj_1, LV_SIZE_CONTENT);
         lv_obj_set_height(lv_obj_1, LV_SIZE_CONTENT);
         lv_obj_set_flag(lv_obj_1, LV_OBJ_FLAG_SCROLLABLE, false);
@@ -87,7 +87,7 @@ lv_obj_t * payment_create(void)
 
         lv_obj_t * lv_obj_2 = lv_obj_create(lv_obj_0);
         lv_obj_set_x(lv_obj_2, 10);
-        lv_obj_set_y(lv_obj_2, 260);
+        lv_obj_set_y(lv_obj_2, 262);
         lv_obj_set_width(lv_obj_2, 220);
         lv_obj_set_height(lv_obj_2, 22);
         lv_obj_set_flex_flow(lv_obj_2, LV_FLEX_FLOW_ROW);
@@ -138,7 +138,7 @@ lv_obj_t * payment_create(void)
 
         lv_obj_t * lv_label_5 = lv_label_create(lv_obj_0);
         lv_obj_set_x(lv_label_5, 10);
-        lv_obj_set_y(lv_label_5, 280);
+        lv_obj_set_y(lv_label_5, 284);
         lv_obj_set_width(lv_label_5, 220);
         lv_obj_set_height(lv_label_5, 14);
         lv_label_set_text(lv_label_5, "Notifikasi bisa tertunda");
@@ -149,12 +149,16 @@ lv_obj_t * payment_create(void)
 
         lv_obj_t * lv_label_6 = lv_label_create(lv_obj_0);
         lv_obj_set_x(lv_label_6, 10);
-        lv_obj_set_y(lv_label_6, 296);
+        lv_obj_set_y(lv_label_6, 300);
         lv_obj_set_width(lv_label_6, 220);
         lv_obj_set_height(lv_label_6, 18);
         lv_label_set_text(lv_label_6, "Geser kanan untuk batal >");
         lv_obj_set_style_text_align(lv_label_6, LV_TEXT_ALIGN_CENTER, 0);
         lv_obj_add_style(lv_label_6, &style_small, 0);
+
+        lv_obj_t * status_bar_0 = status_bar_create(lv_obj_0);
+        lv_obj_set_x(status_bar_0, 0);
+        lv_obj_set_y(status_bar_0, 0);
 
         the_root = lv_obj_0;
     }
