@@ -6,7 +6,8 @@ Vendor SDK. All payment, QRIS, and audio logic lives in a platform-independent c
 never includes LVGL, pthreads, or vendor headers.
 
 For the design (threading, SDK isolation, audio FIFO, production notes), see
-[ARCHITECTURE.md](ARCHITECTURE.md).
+[ARCHITECTURE.md](ARCHITECTURE.md). The Part 1 screening answers are in
+[ANSWERS.md](ANSWERS.md).
 
 ---
 
