@@ -8,7 +8,7 @@
 #include <stdint.h>
 
 /* ---- mqtt_mock.c : "broker" QoS1 palsu ---- */
-void mqtt_mock_start(const char *topic);
+bool mqtt_mock_start(const char *topic);    /* false: thread gagal dibuat */
 void mqtt_mock_publish(const char *json);   /* dari worker thread */
 bool mqtt_mock_connect(void);               /* dipanggil vendor_net_connect */
 void mqtt_mock_set_network(bool up);        /* toggle network drop */
@@ -25,7 +25,7 @@ void sim_trigger_invalid_json(void);
 /* ---- vendor_sdk_mock.c ---- */
 /* sound=true: putar WAV asli lewat SDL, durasi clip = durasi WAV.
  * sound=false (default soal): tanpa suara, durasi clip tepat 400 ms. */
-void vendor_mock_init(bool sound, const char *audio_dir);
+bool vendor_mock_init(bool sound, const char *audio_dir);   /* false: gagal */
 
 /* ---- control_panel.c (thread LVGL) ---- */
 void control_panel_create(void *panel_display);

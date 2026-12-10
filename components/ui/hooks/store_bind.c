@@ -96,16 +96,23 @@ static int32_t toast_kind(toast_kind_t t) /* 0 info, 1 warn, 2 error */
 
 static void clock_text(bool synced, char *out, size_t len)
 {
-    if (!synced)
-    {
-        snprintf(out, len, "--:--");
-        return;
-    }
     /* Jam:menit saja (WIB). Teks hanya berubah tiap menit, jadi label jam
      * tidak digambar ulang setiap detik (set_str membandingkan isi lama). */
     int64_t s = osal_wall_time_ms() / 1000 + WIB_OFFSET_S;
-    unsigned sod = (unsigned)(s % 86400);
-    snprintf(out, len, "%02u:%02u", sod / 3600, (sod / 60) % 60);
+    int n;
+    if (!synced || s < 0)
+    {
+        n = snprintf(out, len, "--:--");      /* belum NTP / jam tidak masuk akal */
+    }
+    else
+    {
+        unsigned sod = (unsigned)(s % 86400);
+        n = snprintf(out, len, "%02u:%02u", sod / 3600, (sod / 60) % 60);
+    }
+    if (n < 0 || (size_t)n >= len)
+    {
+        out[0] = '\0';                         /* jangan tampilkan teks terpotong */
+    }
 }
 
 void store_bind_apply(const app_state_t *cur, bool force)
@@ -127,22 +134,22 @@ void store_bind_apply(const app_state_t *cur, bool force)
 
     /* idle */
     set_int(&subject_tx_count, (int32_t)cur->tx_count_today);
-    rupiah_format_plain(cur->keypad_value, buf, sizeof buf); /* "Rp" ada di XML */
-    set_str(&subject_keypad_text, buf);
+    if (rupiah_format_plain(cur->keypad_value, buf, sizeof buf) >= 0) /* "Rp" ada di XML */
+    {
+        set_str(&subject_keypad_text, buf);
+    }
     set_int(&subject_input_error, (int32_t)cur->input_error);
 
     /* payment */
-    if (cur->pay_amount > 0)
+    if (cur->pay_amount > 0 && rupiah_format(cur->pay_amount, buf, sizeof buf) >= 0)
     {
-        rupiah_format(cur->pay_amount, buf, sizeof buf);
         set_str(&subject_pay_amount, buf);
     }
     set_int(&subject_countdown, cur->countdown_s);
 
     /* success */
-    if (cur->success.amount > 0)
+    if (cur->success.amount > 0 && rupiah_format(cur->success.amount, buf, sizeof buf) >= 0)
     {
-        rupiah_format(cur->success.amount, buf, sizeof buf);
         set_str(&subject_success_amount, buf);
         set_str(&subject_success_trx, cur->success.trx_id);
     }
@@ -150,10 +157,14 @@ void store_bind_apply(const app_state_t *cur, bool force)
     /* failed: nominal masuk vs nominal QR yang sedang ditunggu */
     if (cur->route == ROUTE_FAILED)
     {
-        rupiah_format(cur->failed.amount, buf, sizeof buf);
-        set_str(&subject_fail_received, buf);
-        rupiah_format(cur->pay_amount, buf, sizeof buf);
-        set_str(&subject_fail_expected, buf);
+        if (rupiah_format(cur->failed.amount, buf, sizeof buf) >= 0)
+        {
+            set_str(&subject_fail_received, buf);
+        }
+        if (rupiah_format(cur->pay_amount, buf, sizeof buf) >= 0)
+        {
+            set_str(&subject_fail_expected, buf);
+        }
         set_str(&subject_fail_trx, cur->failed.trx_id);
     }
 

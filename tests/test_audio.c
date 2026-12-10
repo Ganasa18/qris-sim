@@ -2,6 +2,7 @@
 
 #include "audio_service.h"
 #include "fakes.h"
+#include "safe_str.h"
 #include "test_util.h"
 
 static action_t s_ev[64];
@@ -18,7 +19,7 @@ static payment_t pay(const char *id, uint32_t amount)
 {
     payment_t p;
     memset(&p, 0, sizeof p);
-    strcpy(p.trx_id, id);
+    (void)safe_strcpy(p.trx_id, sizeof p.trx_id, id);
     p.amount = amount;
     p.timestamp = 1;
     return p;

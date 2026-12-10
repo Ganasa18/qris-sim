@@ -9,7 +9,10 @@
 #include "payment_service.h"
 #include "reducer.h"
 
-/* ---- antrean (satu-satunya bagian yang disentuh banyak thread) ---- */
+/* ---- antrean (satu-satunya bagian yang disentuh banyak thread) ----
+ * Semua variabel di blok ini HANYA dibaca/ditulis sambil memegang s_lock.
+ * s_lock adalah satu-satunya lock di store dan tidak pernah dipegang
+ * sambil mengambil lock lain, jadi tidak ada urutan lock yang bisa deadlock. */
 static osal_mutex_t *s_lock;
 static action_t      s_q[STORE_QUEUE_CAP];
 static uint8_t       s_head;
@@ -20,16 +23,21 @@ static uint32_t      s_dropped;
 static app_state_t      s_state;
 static store_listener_t s_listener;
 
-void store_init(void)
+bool store_init(void)
 {
     if (s_lock == NULL) {
         s_lock = osal_mutex_create();
+        if (s_lock == NULL) {
+            app_log("store", "osal_mutex_create gagal: store tidak bisa dipakai");
+            return false;
+        }
     }
     s_head = 0;
     s_count = 0;
     s_dropped = 0;
     reducer_init_state(&s_state);
     s_state.now_ms = osal_now_ms();
+    return true;
 }
 
 void store_set_listener(store_listener_t fn)
@@ -39,21 +47,28 @@ void store_set_listener(store_listener_t fn)
 
 bool store_dispatch(const action_t *a)
 {
+    if (a == NULL || s_lock == NULL) {
+        return false;                       /* belum init / argumen salah */
+    }
     bool ok;
+    uint32_t dropped = 0;
     osal_mutex_lock(s_lock);
     if (s_count < STORE_QUEUE_CAP) {
         s_q[(s_head + s_count) % STORE_QUEUE_CAP] = *a;   /* salin by value */
         s_count++;
         ok = true;
     } else {
-        s_dropped++;
+        if (s_dropped < UINT32_MAX) {
+            s_dropped++;                    /* jenuh, tidak wrap ke 0 */
+        }
+        dropped = s_dropped;                /* dibaca selagi memegang lock */
         ok = false;
     }
     osal_mutex_unlock(s_lock);
 
     if (!ok) {
         app_log("store", "ANTREAN PENUH, %s dibuang (total %lu)",
-                action_name(a->type), (unsigned long)s_dropped);
+                action_name(a->type), (unsigned long)dropped);
     }
     return ok;
 }
@@ -148,7 +163,8 @@ static void apply(action_t *a)
 
 void store_drain(void)
 {
-    app_state_t prev = s_state;
+    app_state_t prev;
+    memcpy(&prev, &s_state, sizeof prev);
     uint32_t now = osal_now_ms();
     action_t a;
 
@@ -165,7 +181,11 @@ void store_drain(void)
     audio_service_tick(now);
     apply(&a);
 
-    if (s_listener != NULL && memcmp(&prev, &s_state, sizeof prev) != 0) {
+    /* Selalu panggil listener: now_ms berubah di setiap drain, jadi state
+     * memang selalu "berubah". Membandingkan struct dengan memcmp juga
+     * membandingkan byte padding (CERT EXP42-C). Listener sendiri hanya
+     * menulis subject LVGL yang nilainya benar-benar berubah. */
+    if (s_listener != NULL) {
         s_listener(&prev, &s_state);
     }
 }
@@ -177,7 +197,13 @@ const app_state_t *store_state(void)
 
 uint32_t store_dropped(void)
 {
-    return s_dropped;
+    if (s_lock == NULL) {
+        return 0;
+    }
+    osal_mutex_lock(s_lock);
+    uint32_t n = s_dropped;
+    osal_mutex_unlock(s_lock);
+    return n;
 }
 
 const char *action_name(action_type_t t)

@@ -8,15 +8,20 @@
 const char *g_played[FAKE_MAX_PLAYED];
 int g_played_n;
 int g_fake_busy_once;
+int g_fake_fail_all;
 
 void fakes_reset(void)
 {
     g_played_n = 0;
     g_fake_busy_once = 0;
+    g_fake_fail_all = 0;
 }
 
 int vendor_audio_play(const char *clip_name)
 {
+    if (g_fake_fail_all) {
+        return VSDK_ERR_FAIL;
+    }
     if (g_fake_busy_once) {
         g_fake_busy_once = 0;
         return VSDK_ERR_BUSY;

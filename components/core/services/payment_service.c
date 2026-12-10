@@ -5,6 +5,7 @@
 
 #include "cJSON.h"
 #include "dedup_ring.h"
+#include "safe_str.h"
 
 static dedup_ring_t s_ring;
 
@@ -25,8 +26,16 @@ static bool json_is_integer(const cJSON *n, double min, double max)
 
 pay_result_t payment_parse(const char *json, payment_t *out)
 {
+    if (out == NULL) {
+        return PAY_ERR_JSON;
+    }
     memset(out, 0, sizeof *out);
+    if (json == NULL) {
+        return PAY_ERR_JSON;
+    }
 
+    /* root dimiliki fungsi ini: dibebaskan di SEMUA jalur keluar (label done).
+     * cJSON_Parse mengembalikan NULL juga saat alokasi gagal -> PAY_ERR_JSON. */
     cJSON *root = cJSON_Parse(json);
     if (root == NULL || !cJSON_IsObject(root)) {
         cJSON_Delete(root);
@@ -42,7 +51,7 @@ pay_result_t payment_parse(const char *json, payment_t *out)
         rc = PAY_ERR_TRX_ID;
         goto done;
     }
-    size_t id_len = strlen(id->valuestring);
+    size_t id_len = safe_strnlen(id->valuestring, TRX_ID_MAX_LEN + 1);
     if (id_len == 0 || id_len > TRX_ID_MAX_LEN) {
         rc = PAY_ERR_TRX_ID;
         goto done;
@@ -74,6 +83,9 @@ done:
 
 pay_result_t payment_service_process(const char *json, payment_t *out)
 {
+    if (out == NULL) {
+        return PAY_ERR_JSON;
+    }
     pay_result_t rc = payment_parse(json, out);
     if (rc != PAY_OK) {
         return rc;                       /* JSON invalid TIDAK dicatat ke ring */

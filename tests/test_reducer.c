@@ -2,6 +2,7 @@
 #include <string.h>
 
 #include "reducer.h"
+#include "safe_str.h"
 #include "test_util.h"
 
 static app_state_t S;
@@ -24,7 +25,7 @@ static void act_pay(action_type_t t, uint32_t now, const char *id, uint32_t amou
     memset(&a, 0, sizeof a);
     a.type = t;
     a.now_ms = now;
-    strcpy(a.d.pay.trx_id, id);
+    (void)safe_strcpy(a.d.pay.trx_id, sizeof a.d.pay.trx_id, id);
     a.d.pay.amount = amount;
     a.d.pay.timestamp = 1;
     FX.n = 0;

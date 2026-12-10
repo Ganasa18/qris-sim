@@ -18,7 +18,8 @@
 /* Dipanggil sekali per drain kalau ada perubahan: hooks + router. */
 typedef void (*store_listener_t)(const app_state_t *prev, const app_state_t *cur);
 
-void store_init(void);
+/* Return false kalau mutex tidak bisa dibuat (store tidak boleh dipakai). */
+bool store_init(void);
 void store_set_listener(store_listener_t fn);
 
 /* Thread-safe. Return false kalau antrean penuh (action dibuang + dicatat). */
@@ -32,6 +33,7 @@ void store_drain(void);
 /* Hanya untuk thread LVGL (UI membaca state saat render). */
 const app_state_t *store_state(void);
 
+/* Thread-safe. Jumlah action yang dibuang karena antrean penuh. */
 uint32_t store_dropped(void);
 
 #endif /* STORE_H */

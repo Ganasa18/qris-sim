@@ -2,7 +2,6 @@
 
 #include <stdatomic.h>
 #include <stdbool.h>
-#include <stdlib.h>
 #include <string.h>
 
 #include "action.h"
@@ -17,9 +16,15 @@
 #define BACKOFF_MAX_MS   30000u
 #define STATUS_PERIOD_MS 2000u
 
+/* s_cfg ditulis sekali di net_service_start() SEBELUM thread net dibuat
+ * (pthread_create = happens-before), lalu hanya dibaca thread net. */
 static net_config_t s_cfg;
-static atomic_bool  s_link_up;       /* ditulis thread platform & net */
+/* Ditulis thread platform (on_net_link_changed) dan thread net:
+ * atomic seq_cst (default) - cukup, karena hanya flag tanpa data ikutan. */
+static atomic_bool  s_link_up;
 static atomic_bool  s_rtc_synced;
+/* State PRNG jitter: hanya disentuh thread net. */
+static uint32_t     s_rng;
 
 static void dispatch_u32(action_type_t t, uint32_t v)
 {
@@ -50,9 +55,22 @@ static void wait_ms(uint32_t ms)
     }
 }
 
+/* xorshift32 untuk jitter reconnect (BUKAN untuk kriptografi). Dipakai
+ * sebagai ganti rand(): rand() tidak dijamin thread-safe (CERT CON33-C)
+ * dan tanpa srand() semua perangkat mendapat jitter yang sama persis. */
+static uint32_t next_rand(void)
+{
+    uint32_t x = s_rng;
+    x ^= x << 13;
+    x ^= x >> 17;
+    x ^= x << 5;
+    s_rng = x;
+    return x;
+}
+
 static uint32_t with_jitter(uint32_t ms)
 {
-    return ms + (uint32_t)(rand() % 500);   /* +0..499 ms, cegah serbuan reconnect */
+    return ms + next_rand() % 500u;          /* +0..499 ms, cegah serbuan reconnect */
 }
 
 static bool try_sync_ntp(void)
@@ -111,12 +129,25 @@ static void net_task(void *arg)
     }
 }
 
-void net_service_start(const net_config_t *cfg)
+bool net_service_start(const net_config_t *cfg)
 {
+    if (cfg == NULL || cfg->apn == NULL || cfg->broker == NULL) {
+        return false;
+    }
     s_cfg = *cfg;
+    /* Seed berbeda per perangkat/boot: jam dinding + jam monotonic.
+     * xorshift tidak boleh di-seed 0. */
+    s_rng = (uint32_t)osal_wall_time_ms() ^ (osal_now_ms() * 2654435761u);
+    if (s_rng == 0) {
+        s_rng = 0x9E3779B9u;
+    }
     atomic_store(&s_link_up, false);
     atomic_store(&s_rtc_synced, false);
-    osal_thread_create("net", net_task, NULL, 6144, 3);
+    if (osal_thread_create("net", net_task, NULL, 6144, 3) != 0) {
+        app_log("net", "thread net gagal dibuat");
+        return false;
+    }
+    return true;
 }
 
 /* ---- dipanggil platform (thread mqtt/vendor): salin + dispatch saja ---- */
@@ -137,8 +168,11 @@ void on_mqtt_message_received(const char *topic, const char *payload, size_t len
     action_t a;
     memset(&a, 0, sizeof a);
 
-    if (len > PAYMENT_JSON_MAX) {
-        /* terlalu panjang: jangan dipotong (JSON terpotong = data lain) */
+    if (payload == NULL || len == 0 || len > PAYMENT_JSON_MAX ||
+        memchr(payload, '\0', len) != NULL) {
+        /* NULL/kosong, terlalu panjang (jangan dipotong: JSON terpotong =
+         * data lain), atau berisi byte NUL (parser string akan berhenti di
+         * sana dan mengabaikan sisanya) -> tolak utuh. */
         a.type = ACT_PAYMENT_REJECTED;
         a.d.i32 = -1;
     } else {

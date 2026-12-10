@@ -65,12 +65,17 @@ int main(int argc, char **argv)
     control_panel_attach_hotkeys(panel_kb);
     control_panel_attach_hotkeys(device_kb);
 
-    vendor_mock_init(sound, audio_dir);
-    mqtt_mock_start(APP_MQTT_TOPIC);
+    if (!vendor_mock_init(sound, audio_dir) || !mqtt_mock_start(APP_MQTT_TOPIC)) {
+        fprintf(stderr, "inisialisasi mock gagal\n");
+        return 1;
+    }
 
     lv_display_set_default(device);            /* UI aplikasi ke jendela perangkat */
     net_config_t net = { "internet", "mqtt://mock-broker:1883", APP_MQTT_TOPIC };
-    app_start(&net);
+    if (!app_start(&net)) {
+        fprintf(stderr, "app_start gagal\n");
+        return 1;
+    }
 
     app_log("sim", "siap. Hotkey: P payment, D duplikat, B burst, N network, J invalid, "
                    "1/2/3 nominal, K keypad, S QR statis, Esc kembali/batal");
