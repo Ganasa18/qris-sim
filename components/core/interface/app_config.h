@@ -15,6 +15,6 @@
 /* Pengumuman = PREFIX + nominal ("... rupiah") + SUFFIX.
  * Isi "" untuk menghilangkan salah satunya. File ada di assets/audio. */
 #define APP_CLIP_PREFIX     "diterima.wav"    /* "Pembayaran diterima" */
-#define APP_CLIP_SUFFIX     "netzme.wav"      /* "oleh Netzme" */
+#define APP_CLIP_SUFFIX     ""                /* kosong: soal minta urutan diakhiri rupiah.wav */
 
 #endif /* APP_CONFIG_H */

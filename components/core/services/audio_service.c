@@ -90,7 +90,7 @@ bool audio_service_enqueue(const payment_t *pay, uint32_t now_ms)
     uint8_t slot = (uint8_t)((s_head + s_count) % AUDIO_QUEUE_CAP);
     announcement_t *it = &s_q[slot];
 
-    /* "Pembayaran diterima" + "dua puluh lima ribu lima ratus rupiah" + "oleh Netzme" */
+    /* "Pembayaran diterima" + "dua puluh lima ribu lima ratus rupiah" */
     uint8_t k = 0;
     if (APP_CLIP_PREFIX[0] != '\0') {
         it->clips[k++] = APP_CLIP_PREFIX;

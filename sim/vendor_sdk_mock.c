@@ -46,8 +46,7 @@ static uint32_t play_wav(const char *clip)
         app_log("vendor", "WAV %s tidak terbaca: %s", path, SDL_GetError());
         return 0;
     }
-    SDL_ClearQueuedAudio(s_dev);
-    SDL_QueueAudio(s_dev, buf, len);
+    SDL_QueueAudio(s_dev, buf, len);     /* sambung di belakang, tidak memotong sisa clip sebelumnya */
     SDL_FreeWAV(buf);
     return (uint32_t)((uint64_t)len * 1000u / (16000u * 2u));   /* 16 kHz mono 16-bit */
 }
@@ -66,7 +65,16 @@ static void *audio_thread(void *arg)
         pthread_mutex_unlock(&s_lock);
 
         uint32_t ms = play_wav(clip);
-        osal_sleep_ms(ms > 0 ? ms : CLIP_MS);          /* "memutar" */
+        if (ms > 0) {
+            /* Selesai = antrean SDL benar-benar habis, bukan tebakan durasi:
+             * clip berikutnya tidak menumpuk dan tidak ada jeda ekstra. */
+            osal_sleep_ms(ms > 40u ? ms - 40u : ms);
+            while (SDL_GetQueuedAudioSize(s_dev) > 0) {
+                osal_sleep_ms(5);
+            }
+        } else {
+            osal_sleep_ms(CLIP_MS);                     /* tanpa --sound: 400 ms sesuai soal */
+        }
 
         pthread_mutex_lock(&s_lock);
         s_playing = false;                              /* bebas SEBELUM callback */
@@ -93,7 +101,7 @@ void vendor_mock_init(bool sound, const char *audio_dir)
             want.freq = 16000;
             want.format = AUDIO_S16LSB;
             want.channels = 1;
-            want.samples = 1024;
+            want.samples = 512;                         /* 32 ms: latensi lebih kecil */
             s_dev = SDL_OpenAudioDevice(NULL, 0, &want, NULL, 0);
             if (s_dev != 0) {
                 SDL_PauseAudioDevice(s_dev, 0);

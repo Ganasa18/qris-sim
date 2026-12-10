@@ -1,6 +1,8 @@
 # ===========================================================================
 #  QRIS Soundbox - emulator desktop (LVGL v9.5 + SDL2)
 #
+#  Biasanya dibangun lewat CMakeLists.txt di root (lihat README.md).
+#  Bisa juga sendiri:
 #    cmake -S sim -B build-sim
 #    cmake --build build-sim -j
 #    ./build-sim/qris_soundbox_sim            (jalankan dari root repo)
@@ -18,7 +20,7 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 set(ROOT ${CMAKE_CURRENT_SOURCE_DIR}/..)
-set(LVGL_VERSION "v9.5.0" CACHE STRING "Tag LVGL (samakan dengan C6)")
+set(LVGL_VERSION "v9.5.0" CACHE STRING "Tag LVGL")
 
 # ---- LVGL ------------------------------------------------------------------
 include(FetchContent)

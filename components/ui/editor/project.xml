@@ -1,6 +1,6 @@
 <project name="qris_ui" theme="simple" lvgl_version="9.5.0">
     <targets>
-        <!-- Panel ST7789 di ESP32-C6, sama dengan jendela simulator -->
+        <!-- TFT portrait 240x320, sama dengan jendela simulator -->
         <target name="target1">
             <display width="240" height="320"/>
         </target>

@@ -6,9 +6,15 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
 
 # Folder di luar tests/ wajib diberi nama binary dir (argumen ke-2).
-add_subdirectory(../components/port port)
-include(../cmake/deps.cmake)              # cjson + osal_posix
-add_subdirectory(../components/core core)
+# When built from the root CMakeLists together with sim/, these targets
+# already exist: do not define them twice.
+if(NOT TARGET port)
+  add_subdirectory(../components/port port)
+endif()
+include(../cmake/deps.cmake)              # cjson + osal_posix (guarded)
+if(NOT TARGET core)
+  add_subdirectory(../components/core core)
+endif()
 
 enable_testing()
 

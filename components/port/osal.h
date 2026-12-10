@@ -3,8 +3,8 @@
 
 /* OS Abstraction Layer: semua yang butuh "sistem operasi" lewat sini.
  * core/ hanya mengenal header ini, tidak tahu pthread maupun FreeRTOS.
- *   sim/        -> osal_pthread.c   (Linux/WSL)
- *   platform_c6 -> osal_freertos.c  (ESP32-C6)                          */
+ *   sim/    -> osal_pthread.c   (Linux/WSL/macOS)
+ *   device  -> mis. osal_freertos.c untuk firmware RTOS               */
 
 #include <stdint.h>
 
@@ -26,7 +26,7 @@ osal_mutex_t *osal_mutex_create(void);
 void osal_mutex_lock(osal_mutex_t *m);
 void osal_mutex_unlock(osal_mutex_t *m);
 
-/* Thread/task. stack_bytes dan prio hanya dipakai di FreeRTOS.
+/* Thread/task. stack_bytes dan prio hanya dipakai di RTOS.
  * Thread berjalan lepas (detached). Return 0 kalau sukses. */
 typedef void (*osal_thread_fn_t)(void *arg);
 int osal_thread_create(const char *name, osal_thread_fn_t fn, void *arg,

@@ -1,5 +1,5 @@
 # Dependensi pihak ketiga untuk build PC (tests + simulator).
-# Versi dipin supaya sama dengan yang dipakai di ESP32-C6.
+# Versi dipin supaya build bisa diulang (reproducible).
 include(FetchContent)
 
 # ---- cJSON (MIT) : hanya cJSON.c, tanpa CMake bawaannya -------------------

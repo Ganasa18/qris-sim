@@ -28,14 +28,21 @@ static bool     s_has_inflight;
 static uint32_t s_inflight_at;
 static const char *s_topic = "soundbox/pay";
 
+/* Salin paling banyak PAYMENT_JSON_MAX byte + '\0' (tanpa strncpy). */
+static void copy_msg(char *dst, const char *src)
+{
+    size_t n = strnlen(src, PAYMENT_JSON_MAX);
+    memcpy(dst, src, n);
+    dst[n] = '\0';
+}
+
 static void push_back_locked(const char *json)
 {
     if (s_count >= Q_CAP) {
         app_log("broker", "antrean broker penuh, pesan dibuang");
         return;
     }
-    strncpy(s_q[(s_head + s_count) % Q_CAP], json, PAYMENT_JSON_MAX);
-    s_q[(s_head + s_count) % Q_CAP][PAYMENT_JSON_MAX] = '\0';
+    copy_msg(s_q[(s_head + s_count) % Q_CAP], json);
     s_count++;
 }
 
@@ -45,8 +52,7 @@ static void push_front_locked(const char *json)
         return;
     }
     s_head = (s_head + Q_CAP - 1) % Q_CAP;
-    strncpy(s_q[s_head], json, PAYMENT_JSON_MAX);
-    s_q[s_head][PAYMENT_JSON_MAX] = '\0';
+    copy_msg(s_q[s_head], json);
     s_count++;
 }
 

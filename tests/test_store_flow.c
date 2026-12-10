@@ -61,7 +61,7 @@ int main(void)
     CHECK(store_state()->rejected == 1);
 
     finish_audio();
-    CHECK(g_played_n == 9);                      /* tepat sekali: diterima + 7 clip nominal + netzme */
+    CHECK(g_played_n == 8);                      /* tepat sekali: diterima + 7 clip nominal */
     CHECK(!store_state()->speaker_active);
 
     /* burst 2 id beda nominal sama -> 2 pengumuman utuh */
@@ -71,7 +71,7 @@ int main(void)
     store_drain();
     CHECK(audio_service_pending() == 2);
     finish_audio();
-    CHECK(g_played_n == 9 + 6 + 6);              /* tiap pengumuman = pembuka + nominal + penutup */
+    CHECK(g_played_n == 8 + 5 + 5);              /* tiap pengumuman = pembuka + nominal (... rupiah) */
     CHECK(store_state()->tx_count_today == 3);
 
     return TEST_END();

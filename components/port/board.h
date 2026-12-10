@@ -3,7 +3,7 @@
 
 /* Info perangkat untuk status bar. Diimplementasikan per platform:
  *   sim: nilai simulasi (sinyal ikut toggle network drop, baterai turun pelan)
- *   C6 : RSSI Wi-Fi dipetakan ke 0..4 bar, baterai simulasi            */
+ *   device: mis. RSSI modem 4G dipetakan ke 0..4 bar, baterai dari ADC  */
 
 #include <stdint.h>
 

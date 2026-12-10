@@ -1,11 +1,14 @@
 # Setelan LVGL simulator. Hanya opsi yang BEDA dari lv_conf_template.h.
 # CMake menjalankan lvgl/scripts/generate_lv_conf.py -> build-sim/lv_conf.h.
 #
-# WAJIB sama dengan C6 (sdkconfig.defaults, bagian CONFIG_LV_*):
-#   warna 16-bit, QRCODE, OBSERVER, OBJ_NAME, font Montserrat 14, theme simple.
+# Yang dibutuhkan UI: warna 16-bit, QRCODE, OBSERVER, OBJ_NAME,
+#   font Montserrat 14, theme simple.
 
 LV_USE_SDL              1
 LV_SDL_DIRECT_EXIT      1
+# Renderer software: renderer GPU di WSLg (mesa d3d12) kadang menampilkan
+# jendela putih kosong. 240x320 x2 tetap ringan dirender CPU.
+LV_SDL_ACCELERATED      0
 LV_COLOR_DEPTH          16
 
 LV_USE_STDLIB_MALLOC    LV_STDLIB_CLIB

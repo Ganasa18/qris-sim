@@ -1,4 +1,4 @@
-/* Tabel transisi PLAN.md bagian 4.5, satu blok per baris tabel. */
+/* Tabel transisi reducer (ARCHITECTURE.md bagian 2), satu blok per transisi. */
 #include <string.h>
 
 #include "reducer.h"

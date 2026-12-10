@@ -2,7 +2,7 @@
 #define SIM_H
 
 /* Bagian khusus simulator PC: mock broker MQTT, worker pemicu, dan
- * pengaturan suara. Tidak ada yang dipakai di ESP32-C6. */
+ * pengaturan suara. Tidak ada yang dipakai firmware perangkat. */
 
 #include <stdbool.h>
 #include <stdint.h>

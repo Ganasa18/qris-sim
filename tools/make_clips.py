@@ -1,4 +1,4 @@
-"""Membuat 20 clip suara (18 angka + pembuka + penutup) untuk soundbox.
+"""Membuat 19 clip suara (18 angka + pembuka) untuk soundbox.
 
 Alur per kata:
   edge-tts (suara neural Microsoft, id-ID) -> MP3
@@ -15,7 +15,7 @@ Pakai:
   pip install edge-tts      (dan ffmpeg ada di PATH)
   python tools/make_clips.py [--voice id-ID-GadisNeural] [--out assets/audio]
   python tools/make_clips.py --post-only     # proses ulang WAV yg ada, tanpa TTS
-  python tools/make_clips.py --only diterima netzme   # buat clip tertentu saja
+  python tools/make_clips.py --only diterima rupiah   # buat clip tertentu saja
   python tools/make_clips.py --voice id-ID-ArdiNeural # suara TTS lain (pria)
   python tools/make_clips.py --from rekaman/          # rekaman sendiri / voice clone
                                                       # (rekaman/satu.wav, dua.mp3, ...)
@@ -39,9 +39,8 @@ WORDS = {
     "sembilan": "sembilan", "sepuluh": "sepuluh", "sebelas": "sebelas",
     "belas": "belas", "puluh": "puluh", "seratus": "seratus", "ratus": "ratus",
     "seribu": "seribu", "ribu": "ribu", "rupiah": "rupiah",
-    # pembuka & penutup pengumuman (lihat APP_CLIP_PREFIX/SUFFIX di app_config.h)
+    # pembuka pengumuman (lihat APP_CLIP_PREFIX di app_config.h)
     "diterima": "Pembayaran diterima",
-    "netzme": "oleh netsmi",          # dieja fonetik: brand dibaca "netzmi"
 }
 
 # Potong hening di awal, balik, potong lagi (= akhir), balik lagi.
@@ -94,7 +93,7 @@ def main() -> int:
     ap.add_argument("--post-only", action="store_true",
                     help="jangan panggil TTS; terapkan LOUD ke WAV yang sudah ada")
     ap.add_argument("--only", nargs="+", metavar="NAMA",
-                    help="hanya clip ini, mis. --only diterima netzme")
+                    help="hanya clip ini, mis. --only diterima rupiah")
     ap.add_argument("--from", dest="src_dir", metavar="FOLDER",
                     help="pakai rekaman sendiri / voice clone: FOLDER/<nama>.(wav|mp3|m4a|ogg|flac), "
                          "diproses TRIM + LOUD -> 16 kHz mono")
