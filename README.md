@@ -97,13 +97,14 @@ Hotkeys work while either window has focus.
 Command-line options:
 
 ```
-./build/qris_soundbox_sim [--sound] [--zoom N] [--audio-dir PATH]
+./build/qris_soundbox_sim [--no-sound] [--zoom N] [--audio-dir PATH]
 ```
 
-- Without `--sound` (the default), the mock plays no sound and every clip lasts
-  exactly **400 ms**, as the assignment specifies.
-- With `--sound`, the WAV files in `assets/audio/` are played through SDL. Each clip then
+- By default the WAV files in `assets/audio/` are played through SDL. Each clip then
   lasts as long as its WAV file. The `-4` busy rule and the done callback are unchanged.
+- With `--no-sound`, the mock plays nothing and every clip lasts exactly **400 ms**, as
+  the assignment specifies. The emulator also falls back to this when no audio device
+  can be opened or a WAV file cannot be read.
 
 Every vendor call, clip transition, MQTT delivery, and state/route change is logged to
 stdout with a wall-clock and monotonic timestamp. For example:

@@ -77,7 +77,7 @@ static void *audio_thread(void *arg)
                 osal_sleep_ms(5);
             }
         } else {
-            osal_sleep_ms(CLIP_MS);                     /* tanpa --sound: 400 ms sesuai soal */
+            osal_sleep_ms(CLIP_MS);                     /* --no-sound / audio gagal: 400 ms sesuai soal */
         }
 
         pthread_mutex_lock(&s_lock);

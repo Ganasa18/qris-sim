@@ -10,7 +10,7 @@
  *   audio        : vendor_sdk_mock, 400 ms per clip, memanggil done callback
  *   worker_*     : satu thread per pemicu control panel
  *
- * Opsi: --sound (putar WAV asli), --zoom N (perbesar jendela TFT, default 2),
+ * Opsi: --no-sound (tanpa suara, clip 400 ms sesuai soal; default memutar WAV), --zoom N (perbesar jendela TFT, default 2),
  *       --audio-dir PATH (default assets/audio)                              */
 #include <stdio.h>
 #include <stdlib.h>
@@ -23,21 +23,32 @@
 #include "lvgl.h"
 #include "sim.h"
 
+/* Satu jendela ditutup -> LVGL menghapus display itu, tapi timer control panel
+ * dan router masih memakai objeknya (use-after-free, segfault). Jadi tutup
+ * jendela mana pun = keluar dari emulator, sebelum objek sempat dihapus. */
+static void on_window_closed(lv_event_t *e)
+{
+    (void)e;
+    exit(0);
+}
+
 int main(int argc, char **argv)
 {
-    bool sound = false;
+    bool sound = true;
     float zoom = 2.0f;
     const char *audio_dir = "assets/audio";
 
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--sound") == 0) {
             sound = true;
+        } else if (strcmp(argv[i], "--no-sound") == 0) {
+            sound = false;
         } else if (strcmp(argv[i], "--zoom") == 0 && i + 1 < argc) {
             zoom = (float)atof(argv[++i]);
         } else if (strcmp(argv[i], "--audio-dir") == 0 && i + 1 < argc) {
             audio_dir = argv[++i];
         } else {
-            printf("pakai: %s [--sound] [--zoom N] [--audio-dir PATH]\n", argv[0]);
+            printf("pakai: %s [--no-sound] [--zoom N] [--audio-dir PATH]\n", argv[0]);
             return 0;
         }
     }
@@ -60,6 +71,9 @@ int main(int argc, char **argv)
     lv_display_set_default(device);
     lv_sdl_mouse_create();
     lv_indev_t *device_kb = lv_sdl_keyboard_create();
+
+    lv_display_add_event_cb(panel, on_window_closed, LV_EVENT_DELETE, NULL);
+    lv_display_add_event_cb(device, on_window_closed, LV_EVENT_DELETE, NULL);
 
     control_panel_create(panel);
     control_panel_attach_hotkeys(panel_kb);
