@@ -169,6 +169,33 @@ The UI was designed in LVGL Editor (`components/ui/editor/*.xml`). The exported 
 are committed, so the Editor is **not** needed to build. After changing an XML file,
 export again from the Editor (Ctrl+B).
 
+### Changing the UI
+
+1. Open `components/ui/editor/` in LVGL Editor and edit the XML (`screens/`,
+   `components/`, `globals.xml`). The Editor preview (F5) shows only the layout. Buttons
+   just log there, because the preview has no store.
+2. Export with **Ctrl+B**. This rewrites every `*_gen.c` / `*_gen.h` and
+   `file_list_gen.cmake`. Never edit those files by hand, because the next export
+   overwrites them.
+3. Rebuild and run the emulator. CMake picks up the new file list, so no CMake change is
+   needed:
+   ```bash
+   cmake --build build -j && ./build/qris_soundbox_sim
+   ```
+
+Where the generated code connects to the app:
+
+| You add in XML | You also write in C |
+|---|---|
+| `<event_cb callback="on_x_clicked">` | `on_x_clicked()` in `editor/ui_events.c`. It only turns the click into a `UI_ACT_*` and passes it on. `app_ui.c` maps that to a store action. |
+| A widget bound to an existing subject (`bind_text="subject_..."`) | Nothing. `hooks/store_bind.c` already fills the subject from the app state. |
+| A new subject in `globals.xml` | Fill it in `hooks/store_bind.c`. |
+| A new screen | Add a route to the table in `routes/app_router.c` and a route id in `core/interface/app_types.h`. The reducer decides when to show it. |
+
+Screens never switch themselves. A button sends an action, the reducer changes `route`,
+and the router loads the screen. `ui_events.c` is listed in `editor/user_config.cmake`,
+which the export does not overwrite.
+
 ---
 
 ## 4. Tests
