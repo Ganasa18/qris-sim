@@ -8,6 +8,10 @@ never includes LVGL, pthreads, or vendor headers.
 For the design (threading, SDK isolation, audio FIFO, production notes), see
 [ARCHITECTURE.md](ARCHITECTURE.md).
 
+> **Real hardware (optional, not part of this submission):** the same core and UI also run
+> on an ESP32-C6 board. That port lives on the separate
+> [`device-test`](https://github.com/Ganasa18/qris-sim/tree/device-test) branch.
+
 ---
 
 ## 1. Build and run
