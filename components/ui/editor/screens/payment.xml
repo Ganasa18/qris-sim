@@ -15,28 +15,13 @@
 		style_border_width="0"
 		scrollable="false"
 	>
-		<event_cb callback="on_swipe_back" trigger="gesture" />
-
-		<!-- Header -->
-		<lv_label
-			x="10"
-			y="28"
-			width="220"
-			height="18"
-			text="SCAN UNTUK BAYAR"
-			style_text_align="center"
-			style_text_letter_space="1"
-		>
-			<style name="style_muted" />
+		<!-- Nominal tagihan, besar, tepat di atas QR -->
+		<lv_label x="10" y="26" width="220" height="34" bind_text="subject_pay_amount" style_text_align="center">
+			<style name="style_input" />
 		</lv_label>
 
-		<!-- Payment amount -->
-		<lv_label x="10" y="46" width="220" height="30" bind_text="subject_pay_amount" style_text_align="center">
-			<style name="style_title" />
-		</lv_label>
-
-		<!-- QR Code -->
-		<lv_obj align="top_mid" y="78" width="content" height="content" scrollable="false">
+		<!-- QR Code (kartu 180 px: y 62..242) -->
+		<lv_obj align="top_mid" y="62" width="content" height="content" scrollable="false">
 			<style name="style_qr_card" />
 
 			<lv_qrcode
@@ -56,9 +41,9 @@
 		<!-- PAYMENT STATUS AND COUNTDOWN -->
 		<lv_obj
 			x="10"
-			y="262"
+			y="244"
 			width="220"
-			height="22"
+			height="18"
 			flex_flow="row"
 			style_flex_main_place="center"
 			style_flex_cross_place="center"
@@ -115,7 +100,7 @@
 		<!-- Offline warning -->
 		<lv_label
 			x="10"
-			y="284"
+			y="262"
 			width="220"
 			height="14"
 			text="Notifikasi bisa tertunda"
@@ -127,10 +112,13 @@
 			<bind_flag_if_eq subject="subject_online" flag="hidden" ref_value="1" />
 		</lv_label>
 
-		<!-- Navigation hint -->
-		<lv_label x="10" y="300" width="220" height="18" text="Geser kanan untuk batal &gt;" style_text_align="center">
-			<style name="style_small" />
-		</lv_label>
+		<!-- Batal: QR tidak berlaku lagi, kembali ke Idle (toast "dibatalkan") -->
+		<lv_button x="10" y="280" width="220" height="34">
+			<style name="style_btn" />
+			<style name="style_btn_pressed" selector="pressed" />
+			<lv_label text="Batal" align="center" />
+			<event_cb callback="on_cancel_clicked" trigger="clicked" />
+		</lv_button>
 		<!-- Header (tinggi 22 px). Dibuat terakhir supaya tergambar paling atas.
 		     Area aman konten: y >= 26. -->
 		<status_bar x="0" y="0" />

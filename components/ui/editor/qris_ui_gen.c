@@ -469,8 +469,9 @@ void qris_ui_init_gen(const char * asset_path)
 
     /* Register callbacks */
     lv_xml_register_event_cb(NULL, "on_key_clicked", on_key_clicked);
-    lv_xml_register_event_cb(NULL, "on_swipe_back", on_swipe_back);
+    lv_xml_register_event_cb(NULL, "on_back_clicked", on_back_clicked);
     lv_xml_register_event_cb(NULL, "on_ok_clicked", on_ok_clicked);
+    lv_xml_register_event_cb(NULL, "on_cancel_clicked", on_cancel_clicked);
     lv_xml_register_event_cb(NULL, "on_amount_clicked", on_amount_clicked);
     lv_xml_register_event_cb(NULL, "on_open_keypad_clicked", on_open_keypad_clicked);
     lv_xml_register_event_cb(NULL, "on_static_qr_clicked", on_static_qr_clicked);
@@ -513,15 +514,20 @@ void __attribute__((weak)) on_key_clicked(lv_event_t * e)
     LV_UNUSED(e);
     LV_LOG("on_key_clicked was called\n");
 }
-void __attribute__((weak)) on_swipe_back(lv_event_t * e)
+void __attribute__((weak)) on_back_clicked(lv_event_t * e)
 {
     LV_UNUSED(e);
-    LV_LOG("on_swipe_back was called\n");
+    LV_LOG("on_back_clicked was called\n");
 }
 void __attribute__((weak)) on_ok_clicked(lv_event_t * e)
 {
     LV_UNUSED(e);
     LV_LOG("on_ok_clicked was called\n");
+}
+void __attribute__((weak)) on_cancel_clicked(lv_event_t * e)
+{
+    LV_UNUSED(e);
+    LV_LOG("on_cancel_clicked was called\n");
 }
 void __attribute__((weak)) on_amount_clicked(lv_event_t * e)
 {

@@ -14,25 +14,10 @@
 		style_border_width="0"
 		scrollable="false"
 	>
-		<event_cb callback="on_swipe_back" trigger="gesture" />
-
-		<!-- Header -->
-		<lv_label
-			x="10"
-			y="28"
-			width="220"
-			height="18"
-			text="QRIS STATIS"
-			style_text_align="center"
-			style_text_letter_space="1"
-		>
-			<style name="style_muted" />
-		</lv_label>
-
 		<!-- Merchant name with automatic marquee -->
 		<lv_label
 			x="10"
-			y="46"
+			y="28"
 			width="220"
 			height="26"
 			bind_text="subject_merchant"
@@ -43,7 +28,7 @@
 		</lv_label>
 
 		<!-- QR Code -->
-		<lv_obj align="top_mid" y="76" width="content" height="content" scrollable="false">
+		<lv_obj align="top_mid" y="58" width="content" height="content" scrollable="false">
 			<style name="style_qr_card" />
 
 			<lv_qrcode
@@ -57,21 +42,17 @@
 		</lv_obj>
 
 		<!-- Payment instruction -->
-		<lv_label x="10" y="262" width="220" height="20" text="Isi nominal di aplikasi" style_text_align="center">
+		<lv_label x="10" y="244" width="220" height="20" text="Isi nominal di aplikasi" style_text_align="center">
 			<style name="style_muted" />
 		</lv_label>
 
-		<!-- Navigation hint -->
-		<lv_label
-			x="10"
-			y="294"
-			width="220"
-			height="18"
-			text="Geser kanan untuk kembali &gt;"
-			style_text_align="center"
-		>
-			<style name="style_small" />
-		</lv_label>
+		<lv_button x="10" y="280" width="220" height="34">
+			<style name="style_btn" />
+			<style name="style_btn_secondary" />
+			<style name="style_btn_pressed" selector="pressed" />
+			<lv_label text="Kembali" align="center" />
+			<event_cb callback="on_back_clicked" trigger="clicked" />
+		</lv_button>
 		<!-- Header (tinggi 22 px). Dibuat terakhir supaya tergambar paling atas.
 		     Area aman konten: y >= 26. -->
 		<status_bar x="0" y="0" />

@@ -1,6 +1,5 @@
 <!-- Screen A2: Nominal lain (keypad penuh).
-     Dibuka dari tombol "Nominal lain" di Idle. Tidak ada tombol back:
-     usap ke kanan di mana saja = kembali ke Idle (on_swipe_back).
+     Dibuka dari tombol "Custom" di Idle. Tombol "Kembali" = ke Idle.
      Angka yang tampil TIDAK disimpan di sini: keypad mengirim action,
      reducer menghitung, lalu angkanya kembali lewat subject_keypad_text
      (tanpa "Rp", contoh "125.000").
@@ -8,28 +7,9 @@
 <screen>
 	<view flex_flow="column" style_pad_row="8" scrollable="false">
 		<style name="style_screen" />
-		<!-- gesture dari tombol mana pun naik (bubble) sampai ke view ini -->
-		<event_cb callback="on_swipe_back" trigger="gesture" />
-
-		<!-- Judul 16 px + petunjuk swipe 11 px (redup: pengingat, bukan tombol) -->
-		<lv_obj
-			width="100%"
-			height="content"
-			flex_flow="row"
-			style_flex_main_place="space_between"
-			style_flex_cross_place="center"
-			style_pad_all="0"
-			style_bg_opa="0"
-			style_border_width="0"
-			scrollable="false"
-		>
-			<lv_label text="Nominal lain">
-				<style name="style_header" />
-			</lv_label>
-			<lv_label text="&lt; geser kanan">
-				<style name="style_small" />
-			</lv_label>
-		</lv_obj>
+		<lv_label text="Nominal lain">
+			<style name="style_header" />
+		</lv_label>
 
 		<!-- Kartu nominal: "Rp" kecil di kiri atas, angka besar di kanan bawah.
 		     Saat error (2): garis tepi + angka merah, dan "Rp" diganti pesan
@@ -56,15 +36,33 @@
 
 		<keypad />
 
-		<!-- Aksi utama. Nonaktif kalau kosong atau terlalu besar. -->
-		<lv_button width="100%" height="36">
-			<style name="style_btn" />
-			<style name="style_btn_pressed" selector="pressed" />
-			<style name="style_btn_disabled" selector="disabled" />
-			<bind_state_if_not_eq subject="subject_input_error" state="disabled" ref_value="0" />
-			<lv_label text="Tampilkan QR" align="center" />
-			<event_cb callback="on_ok_clicked" trigger="clicked" />
-		</lv_button>
+		<!-- Kembali (kiri) + aksi utama (kanan, nonaktif kalau kosong/terlalu besar) -->
+		<lv_obj
+			width="100%"
+			height="36"
+			flex_flow="row"
+			style_pad_all="0"
+			style_pad_column="8"
+			style_bg_opa="0"
+			style_border_width="0"
+			scrollable="false"
+		>
+			<lv_button width="80" height="100%">
+				<style name="style_btn" />
+				<style name="style_btn_secondary" />
+				<style name="style_btn_pressed" selector="pressed" />
+				<lv_label text="Kembali" align="center" />
+				<event_cb callback="on_back_clicked" trigger="clicked" />
+			</lv_button>
+			<lv_button flex_grow="1" height="100%">
+				<style name="style_btn" />
+				<style name="style_btn_pressed" selector="pressed" />
+				<style name="style_btn_disabled" selector="disabled" />
+				<bind_state_if_not_eq subject="subject_input_error" state="disabled" ref_value="0" />
+				<lv_label text="Tampilkan QR" align="center" />
+				<event_cb callback="on_ok_clicked" trigger="clicked" />
+			</lv_button>
+		</lv_obj>
 		<!-- Header. Dibuat terakhir supaya tergambar paling atas.
 		     floating: tidak ikut flex. x/y negatif menutup padding style_screen
 		     (pad_hor 8, pad_top 26) supaya menempel di pojok kiri atas layar. -->

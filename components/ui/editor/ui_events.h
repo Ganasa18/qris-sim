@@ -17,7 +17,7 @@ typedef enum {
     UI_ACT_STATIC_QR,
     UI_ACT_CANCEL,
     UI_ACT_OPEN_KEYPAD,   /* tombol "Nominal lain" */
-    UI_ACT_BACK           /* swipe ke kanan */
+    UI_ACT_BACK           /* tombol Kembali / swipe ke kanan */
 } ui_action_t;
 
 typedef void (*ui_action_sink_t)(ui_action_t action, int32_t arg);

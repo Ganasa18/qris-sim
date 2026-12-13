@@ -48,7 +48,6 @@ lv_obj_t * failed_create(void)
         lv_obj_set_flag(lv_obj_0, LV_OBJ_FLAG_SCROLLABLE, false);
 
         lv_obj_add_style(lv_obj_0, &style_screen, 0);
-        lv_obj_add_event_cb(lv_obj_0, on_swipe_back, LV_EVENT_GESTURE, NULL);
         lv_obj_t * lv_obj_1 = lv_obj_create(lv_obj_0);
         lv_obj_set_width(lv_obj_1, 76);
         lv_obj_set_height(lv_obj_1, 76);
@@ -129,8 +128,19 @@ lv_obj_t * failed_create(void)
         lv_obj_add_style(lv_label_6, &style_small, 0);
 
         lv_obj_t * lv_label_7 = lv_label_create(lv_obj_0);
-        lv_label_set_text(lv_label_7, "Kembali ke QR... (geser kanan = batal)");
+        lv_label_set_text(lv_label_7, "Kembali ke QR...");
         lv_obj_add_style(lv_label_7, &style_small, 0);
+
+        lv_obj_t * lv_button_0 = lv_button_create(lv_obj_0);
+        lv_obj_set_width(lv_button_0, lv_pct(100));
+        lv_obj_set_height(lv_button_0, 34);
+        lv_obj_add_style(lv_button_0, &style_btn, 0);
+        lv_obj_add_style(lv_button_0, &style_btn_pressed, LV_STATE_PRESSED);
+        lv_obj_t * lv_label_8 = lv_label_create(lv_button_0);
+        lv_label_set_text(lv_label_8, "Batal QR");
+        lv_obj_set_align(lv_label_8, LV_ALIGN_CENTER);
+
+        lv_obj_add_event_cb(lv_button_0, on_cancel_clicked, LV_EVENT_CLICKED, NULL);
 
         lv_obj_t * status_bar_0 = status_bar_create(lv_obj_0);
         lv_obj_set_flag(status_bar_0, LV_OBJ_FLAG_FLOATING, true);

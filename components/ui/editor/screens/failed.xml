@@ -3,7 +3,7 @@
      nominal BERBEDA. Tidak diumumkan, tidak dihitung transaksi.
      Setelah 3 detik (FAILED_MS) reducer kembali ke QR yang sama (countdown
      tetap jalan); kalau QR sudah habis waktunya -> Idle.
-     Usap kanan = batalkan QR (sama seperti di Payment). -->
+     Tombol "Batal QR" = batalkan QR (sama seperti Batal di Payment). -->
 <screen>
 	<view
 		flex_flow="column"
@@ -13,7 +13,6 @@
 		scrollable="false"
 	>
 		<style name="style_screen" />
-		<event_cb callback="on_swipe_back" trigger="gesture" />
 
 		<!-- Indikator gagal: lingkaran merah + tanda X (dua lv_line) -->
 		<lv_obj
@@ -95,9 +94,15 @@
 		<lv_label bind_text="subject_fail_trx">
 			<style name="style_small" />
 		</lv_label>
-		<lv_label text="Kembali ke QR... (geser kanan = batal)">
+		<lv_label text="Kembali ke QR...">
 			<style name="style_small" />
 		</lv_label>
+		<lv_button width="100%" height="34">
+			<style name="style_btn" />
+			<style name="style_btn_pressed" selector="pressed" />
+			<lv_label text="Batal QR" align="center" />
+			<event_cb callback="on_cancel_clicked" trigger="clicked" />
+		</lv_button>
 
 		<!-- Header (lihat success.xml) -->
 		<status_bar floating="true" x="-8" y="-26" width="240" />

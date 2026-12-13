@@ -205,8 +205,9 @@ extern lv_subject_t subject_toast_text;
  *----------------*/
 
 void on_key_clicked(lv_event_t * e);
-void on_swipe_back(lv_event_t * e);
+void on_back_clicked(lv_event_t * e);
 void on_ok_clicked(lv_event_t * e);
+void on_cancel_clicked(lv_event_t * e);
 void on_amount_clicked(lv_event_t * e);
 void on_open_keypad_clicked(lv_event_t * e);
 void on_static_qr_clicked(lv_event_t * e);

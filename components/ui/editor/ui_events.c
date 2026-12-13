@@ -75,6 +75,13 @@ void on_cancel_clicked(lv_event_t *e)
     emit(UI_ACT_CANCEL, 0);
 }
 
+/* Tombol "Kembali" (Nominal lain, QR statis): sama dengan swipe kanan. */
+void on_back_clicked(lv_event_t *e)
+{
+    (void)e;
+    emit(UI_ACT_BACK, 0);
+}
+
 void on_open_keypad_clicked(lv_event_t *e)
 {
     (void)e;
